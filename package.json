@@ -7,6 +7,9 @@
     "init-config": "ts-node scripts/initialize.ts",
     "buy": "ts-node scripts/buy-credits.ts",
     "verify": "ts-node scripts/verify-purchase.ts",
+    "pay": "ts-node scripts/pay-receivers.ts",
+    "vault": "ts-node scripts/vault.ts",
+    "check-setup": "bash scripts/check-setup.sh",
     "test": "anchor test"
   },
   "dependencies": {
