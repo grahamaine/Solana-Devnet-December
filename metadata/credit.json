@@ -1,0 +1,7 @@
+{
+  "name": "Graham Credits",
+  "symbol": "GCRED",
+  "description": "Non-transferable credits for the premium tier. Bought with USDC, spent in-app. Powered & rendered by thee AGENCY Consults (UG) Limited.",
+  "image": "",
+  "attributes": [{ "trait_type": "transferable", "value": "false" }]
+}
