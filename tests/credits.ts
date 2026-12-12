@@ -17,7 +17,13 @@ import { createCreditMint, findConfig, findMintAuthority } from "../scripts/lib"
 import { verifyPurchase } from "../app/verifyPurchase";
 
 describe("credits (week 3)", () => {
-  const provider = anchor.AnchorProvider.env();
+  // Wait for "confirmed" on every send so the balance reads below see the result.
+  const env = anchor.AnchorProvider.env();
+  const provider = new anchor.AnchorProvider(
+    new anchor.web3.Connection(env.connection.rpcEndpoint, "confirmed"),
+    env.wallet,
+    { commitment: "confirmed", preflightCommitment: "confirmed" }
+  );
   anchor.setProvider(provider);
   const program = anchor.workspace.Credits as Program<Credits>;
   const connection = provider.connection;
