@@ -9,6 +9,7 @@ import { formatUnits, parseUnits, shortAddr, toBN } from "@/lib/format";
 import { quote } from "@/lib/quote";
 import { ProgramCheck } from "./ProgramCheck";
 import { TxStatus, useTx } from "./TxStatus";
+import { AmountInput, Card, Pill, Stat, cls } from "./ui";
 
 type CreditsView = {
   admin: PublicKey;
@@ -107,7 +108,7 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
       });
       setState("ready");
     })().catch((e) => {
-      console.error(e);
+      console.warn(e);
       setState("error");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,18 +116,17 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
 
   if (state !== "ready" || !view)
     return (
-      <section className="card">
-        <h2>Credits</h2>
-        <ProgramCheck programId={CREDITS_PROGRAM_ID} name="credits" />
-        {state === "loading" && <p>Loading…</p>}
-        {state === "error" && <p className="status error">Could not load the credits config. Check the RPC and try Refresh.</p>}
+      <Card title="Credits">
+        {state === "loading" && <p className={cls.muted}>Loading…</p>}
+        {state === "error" && <p className="text-sm text-red-600">Could not load the credits config. Check the RPC and try Refresh.</p>}
         {state === "missing" && (
-          <p>
+          <p className="text-sm text-zinc-600">
             Credits are not set up on devnet yet. From the repo root run <code>yarn create-mint</code> and then{" "}
             <code>yarn init-config</code> (see the main README).
           </p>
         )}
-      </section>
+        <ProgramCheck programId={CREDITS_PROGRAM_ID} name="credits" />
+      </Card>
     );
 
   const usd = (v: bigint) => formatUnits(v, view.usdcDecimals);
@@ -171,148 +171,103 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
         .rpc();
     });
 
+
   return (
     <>
-      <section className="card">
-        <h2>Credits</h2>
-        <p className="muted">
-          Pay devnet USDC, get non-transferable credits in the same transaction. Credits are minted by a program PDA,
-          so nobody can create them for free.
+      <Card title="Credits" right={view.paused ? <Pill tone="red">sales paused</Pill> : <Pill tone="green">sales open</Pill>}>
+        <p className="text-sm text-zinc-600">
+          Pay devnet USDC, get non-transferable credits in the same transaction. A program PDA mints them, so nobody can
+          create credits for free.
         </p>
-        <ProgramCheck programId={CREDITS_PROGRAM_ID} name="credits" />
-        <div className="stats">
-          <div>
-            <span className="muted">Price</span>
-            <strong>{view.creditsPerUsdc.toString()} credits / USDC</strong>
-          </div>
-          <div>
-            <span className="muted">Sales</span>
-            {view.paused ? <span className="badge red">paused</span> : <span className="badge green">open</span>}
-          </div>
-          <div>
-            <span className="muted">Your USDC</span>
-            <strong>{usd(view.myUsdc)}</strong>
-          </div>
-          <div>
-            <span className="muted">Your credits</span>
-            <strong>{cr(view.myCredits)}</strong>
-          </div>
+        <div className="grid grid-cols-3 gap-2">
+          <Stat label="Price">{view.creditsPerUsdc.toString()}/USDC</Stat>
+          <Stat label="Your USDC">{usd(view.myUsdc)}</Stat>
+          <Stat label="Your credits">{cr(view.myCredits)}</Stat>
         </div>
-      </section>
+        <ProgramCheck programId={CREDITS_PROGRAM_ID} name="credits" />
+      </Card>
 
-      <section className="card">
-        <h2>Buy credits</h2>
-        <div className="row">
-          <input className="amount" inputMode="decimal" value={usdcInput} onChange={(e) => setUsdcInput(e.target.value)} />
-          <span className="muted">USDC</span>
-          <button disabled={!wallet || view.paused || buy.busy || !q || q.credits === 0n} onClick={buyCredits}>
-            Buy
-          </button>
-          <a className="button secondary" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
-            Get devnet USDC
+      <Card
+        title="Buy credits"
+        right={
+          <a className="text-xs font-medium text-indigo-600 hover:text-indigo-500" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
+            Get devnet USDC ↗
           </a>
+        }
+      >
+        <div className="buy flex items-center gap-2">
+          <AmountInput value={usdcInput} onChange={setUsdcInput} unit="USDC" width="w-full" />
         </div>
         {usdcAmount === null ? (
-          <p className="status error">Enter a USDC amount (up to {view.usdcDecimals} decimals).</p>
+          <p className="text-sm text-red-600">Enter a USDC amount (up to {view.usdcDecimals} decimals).</p>
         ) : q && q.credits > 0n ? (
-          <p className="muted">
-            You pay <strong>{usd(q.charged)} USDC</strong> and get <strong>{cr(q.credits)} credits</strong>
+          <p className="quote text-sm text-zinc-600">
+            You pay <strong className="text-zinc-900">{usd(q.charged)} USDC</strong> and get{" "}
+            <strong className="text-zinc-900">{cr(q.credits)} credits</strong>
             {q.charged < usdcAmount && <> ({usd(usdcAmount - q.charged)} USDC dust stays in your wallet)</>}.
           </p>
         ) : (
-          <p className="status error">Too small to buy a single credit.</p>
+          <p className="text-sm text-red-600">Too small to buy a single credit.</p>
         )}
+        <button className={cls.primary} disabled={!wallet || view.paused || buy.busy || !q || q.credits === 0n} onClick={buyCredits}>
+          Buy credits
+        </button>
         <TxStatus status={buy.status} />
-      </section>
+      </Card>
 
-      <section className="card">
-        <h2>Spend credits</h2>
-        <p className="muted">Burns your credits to use the premium feature. The memo is stored in the event (max 32 bytes).</p>
-        <div className="row">
-          <input className="amount" inputMode="decimal" value={spendInput} onChange={(e) => setSpendInput(e.target.value)} />
-          <span className="muted">credits</span>
-          <input className="grow" maxLength={32} placeholder="Memo" value={memo} onChange={(e) => setMemo(e.target.value)} />
-          <button disabled={!wallet || spend.busy || view.myCredits === 0n} onClick={spendCredits}>
-            Spend
-          </button>
+      <Card title="Spend credits">
+        <div className="spend flex items-center gap-2">
+          <AmountInput value={spendInput} onChange={setSpendInput} unit="credits" width="w-16" placeholder="0" />
+          <input className={`${cls.input} flex-1`} maxLength={32} placeholder="Memo (max 32 bytes)" value={memo} onChange={(e) => setMemo(e.target.value)} />
         </div>
+        <button className={cls.primary} disabled={!wallet || spend.busy || view.myCredits === 0n} onClick={spendCredits}>
+          Spend credits
+        </button>
         <TxStatus status={spend.status} />
-      </section>
+      </Card>
 
       {isAdmin && (
-        <section className="card admin">
-          <h2>Admin</h2>
-          <div className="stats">
-            <div>
-              <span className="muted">Treasury</span>
-              <a href={explorerAddress(view.treasury.toBase58())} target="_blank" rel="noreferrer">
-                {shortAddr(view.treasury.toBase58())}
-              </a>
-            </div>
-            <div>
-              <span className="muted">Treasury balance</span>
-              <strong>{usd(view.treasuryBalance)} USDC</strong>
-            </div>
-            <div>
-              <span className="muted">USDC received (all time)</span>
-              {usd(view.totalUsdcReceived)}
-            </div>
-            <div>
-              <span className="muted">Credits minted (all time)</span>
-              {cr(view.totalCreditsMinted)}
-            </div>
+        <section className="admin rise-in flex flex-col gap-3 rounded-3xl border border-indigo-500/30 bg-indigo-500/5 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className={cls.h2}>Admin</h2>
+            <a href={explorerAddress(view.treasury.toBase58())} target="_blank" rel="noreferrer" className="font-mono text-xs text-zinc-500 hover:text-indigo-600">
+              treasury {shortAddr(view.treasury.toBase58())} ↗
+            </a>
           </div>
-
-          <div className="row">
-            <input
-              className="amount"
-              inputMode="numeric"
-              placeholder={view.creditsPerUsdc.toString()}
-              value={priceInput}
-              onChange={(e) => setPriceInput(e.target.value)}
-            />
-            <span className="muted">credits / USDC</span>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Treasury">{usd(view.treasuryBalance)}</Stat>
+            <Stat label="USDC in">{usd(view.totalUsdcReceived)}</Stat>
+            <Stat label="Minted">{cr(view.totalCreditsMinted)}</Stat>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <AmountInput value={priceInput} onChange={setPriceInput} unit="/USDC" width="w-16" placeholder={view.creditsPerUsdc.toString()} />
             <button
-              className="secondary"
+              className={cls.secondary}
               disabled={admin.busy || !/^\d+$/.test(priceInput)}
               onClick={() =>
                 admin.run("Update price", () =>
-                  credits.methods
-                    .updateConfig(toBN(BigInt(priceInput)), null)
-                    .accountsPartial({ admin: wallet!.publicKey })
-                    .rpc()
+                  credits.methods.updateConfig(toBN(BigInt(priceInput)), null).accountsPartial({ admin: wallet!.publicKey }).rpc()
                 )
               }
             >
               Set price
             </button>
             <button
-              className="secondary"
+              className={cls.secondary}
               disabled={admin.busy}
               onClick={() =>
                 admin.run(view.paused ? "Resume sales" : "Pause sales", () =>
-                  credits.methods
-                    .updateConfig(null, !view.paused)
-                    .accountsPartial({ admin: wallet!.publicKey })
-                    .rpc()
+                  credits.methods.updateConfig(null, !view.paused).accountsPartial({ admin: wallet!.publicKey }).rpc()
                 )
               }
             >
               {view.paused ? "Resume sales" : "Pause sales"}
             </button>
           </div>
-
-          <div className="row">
-            <input
-              className="amount"
-              inputMode="decimal"
-              placeholder="0"
-              value={withdrawInput}
-              onChange={(e) => setWithdrawInput(e.target.value)}
-            />
-            <span className="muted">USDC</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <AmountInput value={withdrawInput} onChange={setWithdrawInput} unit="USDC" width="w-16" placeholder="0" />
             <button
-              className="secondary"
+              className={cls.secondary}
               disabled={admin.busy}
               onClick={() =>
                 admin.run("Withdraw", async () => {
@@ -325,12 +280,7 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
                       admin: wallet!.publicKey,
                       usdcMint: view.usdcMint,
                       treasury: view.treasury,
-                      adminUsdc: getAssociatedTokenAddressSync(
-                        view.usdcMint,
-                        wallet!.publicKey,
-                        false,
-                        view.usdcTokenProgram
-                      ),
+                      adminUsdc: getAssociatedTokenAddressSync(view.usdcMint, wallet!.publicKey, false, view.usdcTokenProgram),
                       usdcTokenProgram: view.usdcTokenProgram,
                     })
                     .rpc();

@@ -1,5 +1,7 @@
 # Web UI (Next.js + Solana wallet adapter)
 
+Styled like [Universal Pay](https://github.com/grahamaine/universal-pay) (UniFy UX): Tailwind v4, ivory theme with the UniFy artwork, indigo/violet cards, Geist + Playfair Display.
+
 A browser front end for both programs in this repo, on **devnet**:
 
 - **Pay receivers** (`pay_receivers` program): you are the spender, and one transaction pays up to 10 wallets in SOL. All or nothing.
