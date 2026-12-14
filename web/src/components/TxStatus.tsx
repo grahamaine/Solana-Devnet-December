@@ -30,19 +30,19 @@ export function TxStatus({ status }: { status: Status }) {
   if (status.kind === "idle") return null;
   if (status.kind === "pending")
     return (
-      <p className="status pending flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5 text-sm text-indigo-700">
-        <span className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+      <p className="status pending flex items-center gap-2 rounded-xl border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-3 py-2.5 text-sm text-[#c4b5fd]">
+        <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#22d3ee] border-t-transparent" />
         {status.label}… approve it in your wallet.
       </p>
     );
   if (status.kind === "error")
     return (
-      <p className="status error rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-700">
+      <p className="status error rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">
         ✗ {status.message}
       </p>
     );
   return (
-    <p className="status ok flex flex-wrap items-center gap-x-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-700">
+    <p className="status ok flex flex-wrap items-center gap-x-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-300">
       <span>✓ {status.label} done.</span>
       {status.sig && (
         <a className="font-medium underline underline-offset-2" href={explorerTx(status.sig)} target="_blank" rel="noreferrer">

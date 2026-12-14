@@ -24,22 +24,22 @@ export function ProgramCheck({ programId, name }: { programId: PublicKey; name: 
       target="_blank"
       rel="noreferrer"
       title={id}
-      className="font-mono text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-indigo-600"
+      className="font-mono text-[#aab7c0] underline decoration-[#1c2b32] underline-offset-2 hover:text-[#14f1b2]"
     >
       {shortAddr(id)}
     </a>
   );
   if (deployed === false)
     return (
-      <p className="status error rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-800">
+      <p className="status error rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-300">
         The <strong>{name}</strong> program {link} is not deployed on devnet yet. Deploy it, then set your program id in{" "}
         <code>web/.env.local</code> (see the README).
       </p>
     );
   return (
-    <p className="text-[11px] text-zinc-400">
-      Program <span className="text-zinc-500">{name}</span> · {link}
-      {deployed && <span className="ml-1 text-emerald-600">● live</span>}
+    <p className="text-[11px] text-[#5f6e78]">
+      Program <span className="text-[#7d8c96]">{name}</span> · {link}
+      {deployed && <span className="ml-1 text-emerald-400">● live</span>}
     </p>
   );
 }

@@ -118,9 +118,9 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
     return (
       <Card title="Credits">
         {state === "loading" && <p className={cls.muted}>Loading…</p>}
-        {state === "error" && <p className="text-sm text-red-600">Could not load the credits config. Check the RPC and try Refresh.</p>}
+        {state === "error" && <p className="text-sm text-red-400">Could not load the credits config. Check the RPC and try Refresh.</p>}
         {state === "missing" && (
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-[#aab7c0]">
             Credits are not set up on devnet yet. From the repo root run <code>yarn create-mint</code> and then{" "}
             <code>yarn init-config</code> (see the main README).
           </p>
@@ -175,7 +175,7 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
   return (
     <>
       <Card title="Credits" right={view.paused ? <Pill tone="red">sales paused</Pill> : <Pill tone="green">sales open</Pill>}>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-[#aab7c0]">
           Pay devnet USDC, get non-transferable credits in the same transaction. A program PDA mints them, so nobody can
           create credits for free.
         </p>
@@ -190,7 +190,7 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
       <Card
         title="Buy credits"
         right={
-          <a className="text-xs font-medium text-indigo-600 hover:text-indigo-500" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
+          <a className="text-xs font-medium text-[#22d3ee] hover:text-[#14f1b2]" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
             Get devnet USDC ↗
           </a>
         }
@@ -199,15 +199,15 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
           <AmountInput value={usdcInput} onChange={setUsdcInput} unit="USDC" width="w-full" />
         </div>
         {usdcAmount === null ? (
-          <p className="text-sm text-red-600">Enter a USDC amount (up to {view.usdcDecimals} decimals).</p>
+          <p className="text-sm text-red-400">Enter a USDC amount (up to {view.usdcDecimals} decimals).</p>
         ) : q && q.credits > 0n ? (
-          <p className="quote text-sm text-zinc-600">
-            You pay <strong className="text-zinc-900">{usd(q.charged)} USDC</strong> and get{" "}
-            <strong className="text-zinc-900">{cr(q.credits)} credits</strong>
+          <p className="quote text-sm text-[#aab7c0]">
+            You pay <strong className="text-white">{usd(q.charged)} USDC</strong> and get{" "}
+            <strong className="text-white">{cr(q.credits)} credits</strong>
             {q.charged < usdcAmount && <> ({usd(usdcAmount - q.charged)} USDC dust stays in your wallet)</>}.
           </p>
         ) : (
-          <p className="text-sm text-red-600">Too small to buy a single credit.</p>
+          <p className="text-sm text-red-400">Too small to buy a single credit.</p>
         )}
         <button className={cls.primary} disabled={!wallet || view.paused || buy.busy || !q || q.credits === 0n} onClick={buyCredits}>
           Buy credits
@@ -227,10 +227,10 @@ export function CreditsPanel({ refreshKey, onChange }: { refreshKey: number; onC
       </Card>
 
       {isAdmin && (
-        <section className="admin rise-in flex flex-col gap-3 rounded-3xl border border-indigo-500/30 bg-indigo-500/5 p-5">
+        <section className="admin rise-in flex flex-col gap-3 rounded-3xl border border-[#8b5cf6]/40 bg-[#8b5cf6]/10 p-5">
           <div className="flex items-center justify-between">
             <h2 className={cls.h2}>Admin</h2>
-            <a href={explorerAddress(view.treasury.toBase58())} target="_blank" rel="noreferrer" className="font-mono text-xs text-zinc-500 hover:text-indigo-600">
+            <a href={explorerAddress(view.treasury.toBase58())} target="_blank" rel="noreferrer" className="font-mono text-xs text-[#7d8c96] hover:text-[#14f1b2]">
               treasury {shortAddr(view.treasury.toBase58())} ↗
             </a>
           </div>

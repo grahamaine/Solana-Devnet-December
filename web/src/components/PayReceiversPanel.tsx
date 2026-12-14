@@ -79,20 +79,20 @@ export function PayReceiversPanel({ lamports, onChange }: { lamports: number | n
   return (
     <Card
       title={isSplit ? "Split a payment" : "Pay a receiver"}
-      right={<span className="text-xs text-zinc-500">{rows.length}/{MAX_RECEIVERS} receivers</span>}
+      right={<span className="text-xs text-[#7d8c96]">{rows.length}/{MAX_RECEIVERS} receivers</span>}
     >
       {isSplit && (
-        <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2">
-          <span className="text-xs text-indigo-600">Total to split</span>
+        <div className="flex items-center gap-2 rounded-xl border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-3 py-2">
+          <span className="text-xs text-[#22d3ee]">Total to split</span>
           <input
             value={splitTotal}
             onChange={(e) => setSplitTotal(e.target.value)}
             inputMode="decimal"
             placeholder="0.00"
-            className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-zinc-900 outline-none"
+            className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-white outline-none"
           />
-          <span className="text-xs text-zinc-500">SOL</span>
-          <button onClick={splitEvenly} className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500">
+          <span className="text-xs text-[#7d8c96]">SOL</span>
+          <button onClick={splitEvenly} className="rounded-lg bg-gradient-to-r from-[#22d3ee] to-[#14f1b2] px-2.5 py-1 text-xs font-semibold text-black hover:brightness-110">
             Split evenly
           </button>
         </div>
@@ -111,7 +111,7 @@ export function PayReceiversPanel({ lamports, onChange }: { lamports: number | n
             {rows.length > 1 && (
               <button
                 onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
-                className="text-zinc-500 hover:text-red-600"
+                className="text-[#7d8c96] hover:text-red-400"
                 aria-label="Remove receiver"
               >
                 ✕
@@ -129,14 +129,14 @@ export function PayReceiversPanel({ lamports, onChange }: { lamports: number | n
         >
           + Add receiver
         </button>
-        <span className="text-sm text-zinc-600">
-          Total <strong className="text-zinc-900">{total === null ? "–" : `${formatUnits(total, SOL_DECIMALS)} SOL`}</strong>
+        <span className="text-sm text-[#aab7c0]">
+          Total <strong className="text-white">{total === null ? "–" : `${formatUnits(total, SOL_DECIMALS)} SOL`}</strong>
         </span>
       </div>
 
-      {showError && <p className="text-sm text-red-600">{(parsed as { error: string }).error}</p>}
+      {showError && <p className="text-sm text-red-400">{(parsed as { error: string }).error}</p>}
       {insufficient && (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
           That&apos;s more than your balance. Use Airdrop or the faucet above to top up.
         </p>
       )}
@@ -146,7 +146,7 @@ export function PayReceiversPanel({ lamports, onChange }: { lamports: number | n
       </button>
       <TxStatus status={pay.status} />
 
-      <p className="text-[11px] leading-relaxed text-zinc-400">
+      <p className="text-[11px] leading-relaxed text-[#5f6e78]">
         All or nothing: if the total is more than you have, nobody gets paid. A brand-new wallet needs at least{" "}
         {NEW_ACCOUNT_MIN} SOL.
       </p>

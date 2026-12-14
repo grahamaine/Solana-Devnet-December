@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* Same look as Universal Pay: warm ivory canvas over Solana-themed art, dark-ink text,
-   translucent white cards, indigo/violet accents, Playfair for headlines. */
+/* Universal Pay layout, Pamoja's dark palette: near-black canvas over the
+   Solana art, dark glass cards, teal/cyan CTAs, purple glow, Playfair headlines. */
 :root {
-  --background: #faf7f1;
-  --foreground: #221d2e;
+  --background: #070d10;
+  --foreground: #aab7c0;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -17,11 +18,12 @@
 
 body {
   background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
     radial-gradient(
       ellipse 62% 58% at 50% 40%,
-      rgba(250, 247, 241, 0.93) 0%,
-      rgba(250, 247, 241, 0.86) 55%,
-      rgba(250, 247, 241, 0.58) 100%
+      rgba(7, 13, 16, 0.82) 0%,
+      rgba(7, 13, 16, 0.7) 55%,
+      rgba(7, 13, 16, 0.35) 100%
     ),
     url("/solana-bg.webp") center / cover no-repeat,
     var(--background);
@@ -57,8 +59,8 @@ body {
 .aurora-blob-b { animation: aura-drift-b 20s ease-in-out infinite; }
 .aurora-grid {
   background-image:
-    linear-gradient(rgba(34, 29, 46, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 29, 46, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
   animation: grid-pan 6s linear infinite;
   mask-image: radial-gradient(60rem 30rem at 50% 0%, black, transparent 75%);
@@ -79,19 +81,21 @@ body {
   .rise-in, .aurora-blob-a, .aurora-blob-b, .aurora-grid, .btn-shine::after { animation: none; }
 }
 
-/* ---- Wallet adapter button, restyled to the Universal Pay pill --------- */
+/* ---- Wallet adapter button, restyled to Pamoja's teal/cyan CTA -------- */
 .wallet-adapter-button.wallet-adapter-button-trigger {
   height: auto;
-  border-radius: 9999px;
   padding: 0.5rem 1rem;
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25rem;
-  background-image: linear-gradient(to right, #4f46e5, #7c3aed);
+  border-radius: 10px;
+  color: #000;
+  background-image: linear-gradient(270deg, #14f1b2 0%, #22d3ee 100%);
   transition: filter 0.15s ease;
 }
 .wallet-adapter-button.wallet-adapter-button-trigger:not([disabled]):hover {
-  background-image: linear-gradient(to right, #6366f1, #8b5cf6);
+  background-image: linear-gradient(270deg, #14f1b2 0%, #22d3ee 100%);
+  filter: brightness(1.08);
 }
 .wallet-adapter-button-start-icon { width: 18px; height: 18px; margin-right: 8px; }
