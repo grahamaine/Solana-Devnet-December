@@ -17,7 +17,14 @@ import { createCreditMint, findConfig, findMintAuthority } from "../scripts/lib"
 import { verifyPurchase } from "../app/verifyPurchase";
 
 describe("credits (week 3)", () => {
-  const provider = anchor.AnchorProvider.env();
+  // Use "confirmed" everywhere. AnchorProvider.env() defaults to "processed", which on a
+  // busy local validator can hand out blockhashes or reads from a fork that never confirms.
+  const envProvider = anchor.AnchorProvider.env();
+  const provider = new anchor.AnchorProvider(
+    new anchor.web3.Connection(envProvider.connection.rpcEndpoint, "confirmed"),
+    envProvider.wallet,
+    { commitment: "confirmed", preflightCommitment: "confirmed" }
+  );
   anchor.setProvider(provider);
   const program = anchor.workspace.Credits as Program<Credits>;
   const connection = provider.connection;
@@ -104,10 +111,10 @@ describe("credits (week 3)", () => {
       .buyCredits(new BN(1_500_000), new BN(150)) // 1.5 USDC -> 150 credits
       .accountsPartial(buyAccounts())
       .signers([buyer])
-      .rpc();
-    expect((await getAccount(connection, treasury)).amount).to.eq(1_500_000n);
+      .rpc({ commitment: "confirmed" });
+    expect((await getAccount(connection, treasury, "confirmed")).amount).to.eq(1_500_000n);
     expect((await getAccount(connection, buyerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount).to.eq(150n);
-    expect((await getAccount(connection, buyerUsdc)).amount).to.eq(8_500_000n);
+    expect((await getAccount(connection, buyerUsdc, "confirmed")).amount).to.eq(8_500_000n);
   });
 
   it("server verifier accepts the real purchase and rejects a replay / wrong buyer", async () => {
