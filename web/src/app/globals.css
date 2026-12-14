@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Same look as Universal Pay (UniFy UX): warm ivory canvas, dark-ink text,
+/* Same look as Universal Pay: warm ivory canvas over Solana-themed art, dark-ink text,
    translucent white cards, indigo/violet accents, Playfair for headlines. */
 :root {
   --background: #faf7f1;
@@ -23,7 +23,7 @@ body {
       rgba(250, 247, 241, 0.86) 55%,
       rgba(250, 247, 241, 0.58) 100%
     ),
-    url("/theme-bg.webp") center / cover no-repeat,
+    url("/solana-bg.webp") center / cover no-repeat,
     var(--background);
   background-attachment: fixed;
   color: var(--foreground);
