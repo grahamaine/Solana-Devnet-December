@@ -44,7 +44,7 @@ Addresses land in `deployments/devnet.json`.
 
 ## Web UI
 
-A Next.js front end for both programs lives in [`web/`](web/README.md): pay receivers (from your wallet or a vault PDA), buy and spend credits, and admin controls. Phantom or Backpack on devnet. On Windows you only need Node.js:
+A Next.js front end for both programs lives in [`web/`](web/README.md): a spender pays receivers (`pay_receivers`), buy and spend credits, and admin controls. Phantom or Backpack on devnet. On Windows you only need Node.js:
 
 ```powershell
 cd web

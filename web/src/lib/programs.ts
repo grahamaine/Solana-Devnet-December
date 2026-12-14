@@ -4,10 +4,10 @@ import { AnchorProvider, Program, type Idl } from "@coral-xyz/anchor";
 import { useAnchorWallet, useConnection } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import creditsIdl from "@/idl/credits.json";
-import payoutsIdl from "@/idl/payouts.json";
+import payReceiversIdl from "@/idl/pay_receivers.json";
 import type { Credits } from "@/idl/credits";
-import type { Payouts } from "@/idl/payouts";
-import { CREDITS_PROGRAM_ID, PAYOUTS_PROGRAM_ID } from "./config";
+import type { PayReceivers } from "@/idl/pay_receivers";
+import { CREDITS_PROGRAM_ID, PAY_RECEIVERS_PROGRAM_ID } from "./config";
 
 /**
  * Builds Anchor `Program` clients from the IDLs that `anchor build` produced.
@@ -32,20 +32,14 @@ export function usePrograms() {
       { ...(creditsIdl as Idl), address: CREDITS_PROGRAM_ID.toBase58() } as Credits,
       provider
     );
-    const payouts = new Program<Payouts>(
-      { ...(payoutsIdl as Idl), address: PAYOUTS_PROGRAM_ID.toBase58() } as Payouts,
+    const payReceivers = new Program<PayReceivers>(
+      { ...(payReceiversIdl as Idl), address: PAY_RECEIVERS_PROGRAM_ID.toBase58() } as PayReceivers,
       provider
     );
-    return { provider, credits, payouts, wallet };
+    return { provider, credits, payReceivers, wallet };
   }, [connection, wallet]);
 }
 
 // PDAs (must match the seeds in the Rust programs)
 export const findCreditsConfig = () =>
   PublicKey.findProgramAddressSync([new TextEncoder().encode("config")], CREDITS_PROGRAM_ID)[0];
-
-export const findVault = (owner: PublicKey) =>
-  PublicKey.findProgramAddressSync(
-    [new TextEncoder().encode("vault"), owner.toBytes()],
-    PAYOUTS_PROGRAM_ID
-  )[0];

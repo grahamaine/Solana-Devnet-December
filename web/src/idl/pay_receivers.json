@@ -1,0 +1,126 @@
+{
+  "address": "7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1",
+  "metadata": {
+    "name": "pay_receivers",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "A spender pays one or more receivers in SOL"
+  },
+  "instructions": [
+    {
+      "name": "pay",
+      "docs": [
+        "The spender pays each receiver (passed as remaining accounts)",
+        "the matching amount in lamports."
+      ],
+      "discriminator": [
+        119,
+        18,
+        216,
+        65,
+        192,
+        117,
+        122,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "spender",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amounts",
+          "type": {
+            "vec": "u64"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Paid",
+      "discriminator": [
+        240,
+        193,
+        17,
+        238,
+        238,
+        210,
+        129,
+        235
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NoReceivers",
+      "msg": "At least one receiver is required"
+    },
+    {
+      "code": 6001,
+      "name": "TooManyReceivers",
+      "msg": "Too many receivers"
+    },
+    {
+      "code": 6002,
+      "name": "LengthMismatch",
+      "msg": "Number of amounts must match number of receivers"
+    },
+    {
+      "code": 6003,
+      "name": "Overflow",
+      "msg": "Amount overflow"
+    },
+    {
+      "code": 6004,
+      "name": "InsufficientFunds",
+      "msg": "Spender does not have enough lamports"
+    },
+    {
+      "code": 6005,
+      "name": "ZeroAmount",
+      "msg": "Amounts must be greater than zero"
+    },
+    {
+      "code": 6006,
+      "name": "ReceiverNotWritable",
+      "msg": "Receiver account must be writable"
+    },
+    {
+      "code": 6007,
+      "name": "SelfPayment",
+      "msg": "Spender cannot pay themselves"
+    }
+  ],
+  "types": [
+    {
+      "name": "Paid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "spender",
+            "type": "pubkey"
+          },
+          {
+            "name": "receivers",
+            "type": "u8"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}
