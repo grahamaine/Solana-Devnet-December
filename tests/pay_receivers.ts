@@ -11,7 +11,14 @@ import { assert, expect } from "chai";
 import { PayReceivers } from "../target/types/pay_receivers";
 
 describe("pay_receivers: spender pays receivers", () => {
-  const provider = anchor.AnchorProvider.env();
+  // Use "confirmed" everywhere. AnchorProvider.env() defaults to "processed", which on a
+  // busy local validator can hand out blockhashes or reads from a fork that never confirms.
+  const envProvider = anchor.AnchorProvider.env();
+  const provider = new anchor.AnchorProvider(
+    new anchor.web3.Connection(envProvider.connection.rpcEndpoint, "confirmed"),
+    envProvider.wallet,
+    { commitment: "confirmed", preflightCommitment: "confirmed" }
+  );
   anchor.setProvider(provider);
   const program = anchor.workspace.PayReceivers as Program<PayReceivers>;
   const connection = provider.connection;
@@ -29,8 +36,16 @@ describe("pay_receivers: spender pays receivers", () => {
         lamports: sol(amountSol),
       })
     );
-    await provider.sendAndConfirm(tx, [], { commitment: "confirmed" });
-    return kp;
+    // Retry once or twice if the local validator has just rotated its blockhash.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await provider.sendAndConfirm(tx, [], { commitment: "confirmed" });
+        return kp;
+      } catch (e) {
+        if (attempt >= 3 || !String(e).includes("Blockhash not found")) throw e;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    }
   }
 
   const balance = (pk: PublicKey) => connection.getBalance(pk, "confirmed");
