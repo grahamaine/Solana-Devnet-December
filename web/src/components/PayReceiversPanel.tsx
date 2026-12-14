@@ -6,6 +6,7 @@ import { PAY_RECEIVERS_PROGRAM_ID } from "@/lib/config";
 import { formatUnits, parseUnits, toBN } from "@/lib/format";
 import { ProgramCheck } from "./ProgramCheck";
 import { TxStatus, useTx } from "./TxStatus";
+import { AmountInput, Card, cls } from "./ui";
 
 const MAX_RECEIVERS = 10; // same as MAX_RECEIVERS in programs/pay_receivers/src/lib.rs
 const SOL_DECIMALS = 9;
@@ -34,19 +35,36 @@ function parseRows(rows: Row[], spender?: PublicKey): { receivers: PublicKey[]; 
   return { receivers, amounts };
 }
 
-export function PayReceiversPanel({ onChange }: { onChange: () => void }) {
+export function PayReceiversPanel({ lamports, onChange }: { lamports: number | null; onChange: () => void }) {
   const { payReceivers, wallet } = usePrograms();
-  const [rows, setRows] = useState<Row[]>([{ address: "", sol: "0.01" }]);
-  const pay = useTx(onChange);
+  const [rows, setRows] = useState<Row[]>([{ address: "", sol: "" }]);
+  const [splitTotal, setSplitTotal] = useState("");
+  const pay = useTx(() => {
+    setRows([{ address: "", sol: "" }]);
+    setSplitTotal("");
+    onChange();
+  });
 
   const parsed = parseRows(rows, wallet?.publicKey);
   const total = "error" in parsed ? null : parsed.amounts.reduce((a, b) => a + b, 0n);
+  const insufficient = total !== null && lamports !== null && total > BigInt(lamports);
+  const isSplit = rows.length > 1;
 
   const setRow = (i: number, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
+  /** Divide a total evenly in lamports; any remainder goes to the first receivers. */
+  const splitEvenly = () => {
+    const t = parseUnits(splitTotal, SOL_DECIMALS);
+    if (!t) return;
+    const n = BigInt(rows.length);
+    const base = t / n;
+    const rem = t % n;
+    setRows((rs) => rs.map((r, i) => ({ ...r, sol: formatUnits(base + (BigInt(i) < rem ? 1n : 0n), SOL_DECIMALS) })));
+  };
+
   const send = () =>
-    pay.run("Pay receivers", async () => {
+    pay.run(isSplit ? `Pay ${rows.length} receivers` : "Pay receiver", async () => {
       if (!wallet || "error" in parsed) return;
       const remaining: AccountMeta[] = parsed.receivers.map((pubkey) => ({ pubkey, isWritable: true, isSigner: false }));
       return payReceivers.methods
@@ -56,58 +74,83 @@ export function PayReceiversPanel({ onChange }: { onChange: () => void }) {
         .rpc();
     });
 
-  return (
-    <section className="card">
-      <h2>Pay receivers</h2>
-      <p className="muted">
-        You are the spender. One transaction pays up to {MAX_RECEIVERS} wallets in SOL. It is all or nothing: if the
-        total is more than you have, nobody gets paid. A brand-new wallet needs at least {NEW_ACCOUNT_MIN} SOL.
-      </p>
-      <ProgramCheck programId={PAY_RECEIVERS_PROGRAM_ID} name="pay_receivers" />
+  const showError = "error" in parsed && rows.some((r) => r.address || r.sol);
 
-      <div className="receivers">
+  return (
+    <Card
+      title={isSplit ? "Split a payment" : "Pay a receiver"}
+      right={<span className="text-xs text-zinc-500">{rows.length}/{MAX_RECEIVERS} receivers</span>}
+    >
+      {isSplit && (
+        <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2">
+          <span className="text-xs text-indigo-600">Total to split</span>
+          <input
+            value={splitTotal}
+            onChange={(e) => setSplitTotal(e.target.value)}
+            inputMode="decimal"
+            placeholder="0.00"
+            className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-zinc-900 outline-none"
+          />
+          <span className="text-xs text-zinc-500">SOL</span>
+          <button onClick={splitEvenly} className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500">
+            Split evenly
+          </button>
+        </div>
+      )}
+
+      <div className="receivers flex flex-col gap-2">
         {rows.map((r, i) => (
-          <div className="row" key={i}>
+          <div key={i} className="flex items-center gap-2">
             <input
-              className="grow mono"
-              placeholder="Receiver address"
               value={r.address}
               onChange={(e) => setRow(i, { address: e.target.value })}
+              placeholder="Receiver address"
+              className={`${cls.input} flex-1 font-mono text-xs`}
             />
-            <input className="amount" inputMode="decimal" value={r.sol} onChange={(e) => setRow(i, { sol: e.target.value })} />
-            <span className="muted">SOL</span>
-            <button
-              className="icon"
-              title="Remove"
-              disabled={rows.length === 1}
-              onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
-            >
-              ✕
-            </button>
+            <AmountInput value={r.sol} onChange={(v) => setRow(i, { sol: v })} unit="SOL" width="w-16 sm:w-24" />
+            {rows.length > 1 && (
+              <button
+                onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
+                className="text-zinc-500 hover:text-red-600"
+                aria-label="Remove receiver"
+              >
+                ✕
+              </button>
+            )}
           </div>
         ))}
       </div>
 
-      <div className="row spread">
+      <div className="flex items-center justify-between gap-2">
         <button
-          className="secondary"
+          className={cls.link}
           disabled={rows.length >= MAX_RECEIVERS}
-          onClick={() => setRows((rs) => [...rs, { address: "", sol: "0.01" }])}
+          onClick={() => setRows((rs) => [...rs, { address: "", sol: "" }])}
         >
           + Add receiver
         </button>
-        <span>
-          Total: <strong>{total === null ? "–" : `${formatUnits(total, SOL_DECIMALS)} SOL`}</strong>
+        <span className="text-sm text-zinc-600">
+          Total <strong className="text-zinc-900">{total === null ? "–" : `${formatUnits(total, SOL_DECIMALS)} SOL`}</strong>
         </span>
       </div>
-      {"error" in parsed && rows.some((r) => r.address) && <p className="status error">{parsed.error}</p>}
 
-      <div className="row">
-        <button disabled={!wallet || "error" in parsed || pay.busy} onClick={send}>
-          Pay receivers
-        </button>
-      </div>
+      {showError && <p className="text-sm text-red-600">{(parsed as { error: string }).error}</p>}
+      {insufficient && (
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800">
+          That&apos;s more than your balance. Use Airdrop or the faucet above to top up.
+        </p>
+      )}
+
+      <button className={cls.primary} disabled={!wallet || "error" in parsed || pay.busy || insufficient} onClick={send}>
+        {!wallet ? "Connect a wallet to pay" : isSplit ? `Pay ${rows.length} receivers` : "Pay receiver"}
+      </button>
       <TxStatus status={pay.status} />
-    </section>
+
+      <p className="text-[11px] leading-relaxed text-zinc-400">
+        All or nothing: if the total is more than you have, nobody gets paid. A brand-new wallet needs at least{" "}
+        {NEW_ACCOUNT_MIN} SOL.
+      </p>
+      <ProgramCheck programId={PAY_RECEIVERS_PROGRAM_ID} name="pay_receivers" />
+    </Card>
   );
 }
