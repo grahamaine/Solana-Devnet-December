@@ -1,6 +1,6 @@
 # Web UI (Next.js + Solana wallet adapter)
 
-Styled like [Universal Pay](https://github.com/grahamaine/universal-pay) (UniFy UX): Tailwind v4, ivory theme with the UniFy artwork, indigo/violet cards, Geist + Playfair Display.
+Styled like [Universal Pay](https://github.com/grahamaine/universal-pay) (UniFy UX): Tailwind v4, ivory theme over Solana-themed background art, indigo/violet cards, Geist + Playfair Display.
 
 A browser front end for both programs in this repo, on **devnet**:
 
