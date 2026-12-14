@@ -29,15 +29,15 @@ function AuroraBackground() {
 
 function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-900/10 bg-white/60 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#1c2b32] bg-[#070d10]/70 backdrop-blur">
       <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-5 py-3">
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-base font-bold text-white shadow-lg shadow-indigo-900/30">
           S
         </div>
-        <span className="font-display text-xl font-semibold tracking-tight text-zinc-900">
-          Solana<span className="text-indigo-600">Spender</span>
+        <span className="font-display text-xl font-semibold tracking-tight text-white">
+          Solana<span className="text-[#22d3ee]">Spender</span>
         </span>
-        <span className="hidden rounded-full border border-indigo-400/40 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-700 sm:inline-flex">
+        <span className="hidden rounded-full border border-[#8b5cf6]/40 bg-[#8b5cf6]/15 px-3 py-1 text-xs font-medium text-[#c4b5fd] sm:inline-flex">
           Anchor · {CLUSTER}
         </span>
         <div className="ml-auto">
@@ -51,16 +51,16 @@ function Header() {
 function Hero() {
   return (
     <section className="rise-in mx-auto max-w-2xl pt-4 text-center">
-      <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-indigo-600/80">
+      <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-[#14f1b2]/80">
         Solana Devnet December · Encode Club bootcamp
       </p>
-      <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-zinc-900 sm:text-5xl">
+      <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
         Pay many people.{" "}
-        <span className="block bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text italic text-transparent">
+        <span className="block bg-gradient-to-r from-[#22d3ee] to-[#8b5cf6] bg-clip-text italic text-transparent">
           One transaction.
         </span>
       </h1>
-      <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-zinc-600">
+      <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#aab7c0]">
         You are the spender. Pay up to 10 receivers in SOL in a single all-or-nothing transaction, and buy credits
         with devnet USDC. Connect Phantom or Backpack on devnet to start.
       </p>
@@ -72,7 +72,7 @@ function BalanceCard({ lamports, onRefresh }: { lamports: number | null; onRefre
   const { publicKey, disconnect } = useWallet();
   const addr = publicKey?.toBase58();
   return (
-    <section className="rise-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-5 text-white shadow-xl shadow-indigo-300/50">
+    <section className="rise-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-5 text-white shadow-xl shadow-black/40">
       <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
       <div className="relative flex items-start justify-between">
         <div>
@@ -124,12 +124,12 @@ function ActionButton({
 }) {
   const inner = (
     <>
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-indigo-600/20 text-base text-indigo-600">{icon}</span>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#14f1b2]/15 text-base text-[#14f1b2]">{icon}</span>
       <span className="text-[11px] font-medium">{label}</span>
     </>
   );
   const c =
-    "flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-900/10 bg-white/70 py-3 text-zinc-700 transition hover:border-zinc-900/20 hover:bg-white disabled:opacity-40";
+    "flex flex-col items-center gap-1.5 rounded-2xl border border-[#1c2b32] bg-[#0f1a1f]/85 py-3 text-[#d5dde2] transition hover:border-[#14f1b2]/45 hover:bg-[#13222a] disabled:opacity-40";
   return href ? (
     <a className={c} href={href} target="_blank" rel="noreferrer">
       {inner}
@@ -144,24 +144,24 @@ function ActionButton({
 function UnderTheHood() {
   const row = (label: string, value: string, href?: string) => (
     <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="text-zinc-500">{label}</span>
+      <span className="text-[#7d8c96]">{label}</span>
       {href ? (
-        <a href={href} target="_blank" rel="noreferrer" title={value} className="font-mono text-zinc-700 hover:text-indigo-600">
+        <a href={href} target="_blank" rel="noreferrer" title={value} className="font-mono text-[#d5dde2] hover:text-[#14f1b2]">
           {shortAddr(value)} ↗
         </a>
       ) : (
-        <span className="truncate font-mono text-zinc-700">{value}</span>
+        <span className="truncate font-mono text-[#d5dde2]">{value}</span>
       )}
     </div>
   );
   return (
-    <section className="rise-in flex flex-col gap-2 rounded-3xl border border-zinc-900/10 bg-white/70 p-5">
-      <h2 className="text-base font-medium text-zinc-900">Under the hood</h2>
+    <section className="rise-in flex flex-col gap-2 rounded-3xl border border-[#1c2b32] bg-[#0f1a1f]/85 p-5">
+      <h2 className="text-base font-medium text-white">Under the hood</h2>
       {row("pay_receivers program", PAY_RECEIVERS_PROGRAM_ID.toBase58(), explorerAddress(PAY_RECEIVERS_PROGRAM_ID.toBase58()))}
       {row("credits program", CREDITS_PROGRAM_ID.toBase58(), explorerAddress(CREDITS_PROGRAM_ID.toBase58()))}
       {row("Cluster", CLUSTER)}
       {row("RPC", RPC_URL.replace(/^https?:\/\//, ""))}
-      <p className="text-[11px] text-zinc-400">
+      <p className="text-[11px] text-[#5f6e78]">
         Receivers ride along as remaining accounts; the program makes one System Program transfer per receiver.
       </p>
     </section>
@@ -227,13 +227,13 @@ function Dapp() {
             <UnderTheHood />
           </div>
         </div>
-        <footer className="mt-4 flex flex-col items-center gap-1 text-center text-[11px] text-zinc-400">
+        <footer className="mt-4 flex flex-col items-center gap-1 text-center text-[11px] text-[#5f6e78]">
           <span>Anchor 0.32 · Solana {CLUSTER} · Phantom / Backpack via Wallet Standard</span>
           <a
             href="https://github.com/grahamaine/Solana-Devnet-December"
             target="_blank"
             rel="noreferrer"
-            className="text-zinc-500 underline decoration-zinc-300 underline-offset-2 transition hover:text-indigo-600"
+            className="text-[#7d8c96] underline decoration-[#1c2b32] underline-offset-2 transition hover:text-[#14f1b2]"
           >
             Source on GitHub
           </a>
