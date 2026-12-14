@@ -7,9 +7,11 @@ skip-lint = false
 
 [programs.localnet]
 credits = "EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF"
+pay_receivers = "7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1"
 
 [programs.devnet]
 credits = "EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF"
+pay_receivers = "7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1"
 
 [provider]
 cluster = "devnet"
