@@ -4,18 +4,18 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { WalletProviders } from "./WalletProviders";
-import { PayoutsPanel } from "./PayoutsPanel";
+import { PayReceiversPanel } from "./PayReceiversPanel";
 import { CreditsPanel } from "./CreditsPanel";
 import { TxStatus, useTx } from "./TxStatus";
 import { formatUnits } from "@/lib/format";
 import { CLUSTER, RPC_URL } from "@/lib/config";
 
-type Tab = "payouts" | "credits";
+type Tab = "pay" | "credits";
 
 function Dapp() {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
-  const [tab, setTab] = useState<Tab>("payouts");
+  const [tab, setTab] = useState<Tab>("pay");
   const [lamports, setLamports] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
@@ -77,7 +77,7 @@ function Dapp() {
       )}
 
       <nav className="tabs">
-        <button className={tab === "payouts" ? "active" : ""} onClick={() => setTab("payouts")}>
+        <button className={tab === "pay" ? "active" : ""} onClick={() => setTab("pay")}>
           Pay receivers
         </button>
         <button className={tab === "credits" ? "active" : ""} onClick={() => setTab("credits")}>
@@ -85,7 +85,7 @@ function Dapp() {
         </button>
       </nav>
 
-      {tab === "payouts" ? <PayoutsPanel refreshKey={refreshKey} onChange={refresh} /> : null}
+      {tab === "pay" ? <PayReceiversPanel onChange={refresh} /> : null}
       {tab === "credits" ? <CreditsPanel refreshKey={refreshKey} onChange={refresh} /> : null}
 
       <footer className="muted small">RPC: {RPC_URL}</footer>
