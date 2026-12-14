@@ -69,3 +69,13 @@ docs/MINT_AUTHORITY.md   the week 3 decision, written down
 
 Powered & rendered by **thee AGENCY Consults (UG) Limited**, *Innovation Unleashed*.
 ainegb05@gmail.com · WhatsApp +256 742 701 202
+
+## pay_receivers: a spender pays receivers
+
+`programs/pay_receivers` has one instruction, `pay(amounts)`. The spender signs and pays each receiver (passed as remaining accounts) the matching lamport amount, up to 10 receivers per call.
+
+Tests in [`tests/pay_receivers.ts`](tests/pay_receivers.ts) cover single and multiple receivers, balance conservation (spender loss = receiver gain + fee), insufficient funds, a transaction without the spender's signature, mismatched amounts, a zero amount, and paying yourself.
+
+```bash
+anchor test --provider.cluster localnet
+```
