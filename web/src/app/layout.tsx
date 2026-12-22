@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
-import "@solana/wallet-adapter-react-ui/styles.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
+import { Shell } from "@/components/Shell";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], style: ["normal", "italic"] });
-
 export const metadata: Metadata = {
-  title: "Solana Spender: pay many receivers in one transaction",
-  description: "A spender pays one or many receivers on Solana devnet, plus USDC credits. Anchor programs + wallet adapter.",
+  title: "SolanaSpender: split bills with simple credits",
+  description: "Sign in with your email or a wallet, top up, and split a bill to the cent. A test app on Solana devnet.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className="h-full antialiased">
+      <body className="flex min-h-full flex-col">
+        <Shell>{children}</Shell>
+      </body>
     </html>
   );
 }

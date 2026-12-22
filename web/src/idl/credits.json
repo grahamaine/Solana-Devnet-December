@@ -26,8 +26,17 @@
       ],
       "accounts": [
         {
-          "name": "buyer",
+          "name": "payer",
+          "docs": [
+            "Pays the rent for a first-time buyer's credit account. Can be the buyer,",
+            "or the app's sponsor so that a newcomer never needs SOL. It has no say",
+            "over the USDC or the credits: only `buyer` can move those."
+          ],
           "writable": true,
+          "signer": true
+        },
+        {
+          "name": "buyer",
           "signer": true
         },
         {

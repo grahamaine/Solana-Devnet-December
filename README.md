@@ -1,6 +1,10 @@
-# Solana Devnet December: Credits (Week 3)
+# Solana Devnet December: Credits (Weeks 3 and 4)
 
-Encode Club Solana Developer Bootcamp, **week 3**: the money side becomes a system.
+Encode Club Solana Developer Bootcamp. **Week 3:** the program takes the money itself. **Week 4:** someone who has never heard of Solana can use it.
+
+- **Two doors in:** email (embedded wallet) or an existing wallet. Same code after sign-in.
+- **No SOL needed:** the server pays fees and deposits, and only for our own program. See [`docs/FEE_SPONSOR.md`](docs/FEE_SPONSOR.md).
+- **Go live:** [`docs/GO_LIVE.md`](docs/GO_LIVE.md). **User test sheet:** [`docs/USER_TEST.md`](docs/USER_TEST.md).
 
 - **`buy_credits`** takes USDC and adds credit in **one transaction**: CPI into the Token Program (USDC in), then CPI into Token-2022 (credits out, signed by a program PDA).
 - **Token-2022 credit token** on devnet: **NonTransferable** (points that can't move between wallets), on-mint metadata, no freeze authority.
@@ -27,12 +31,12 @@ git clone https://github.com/grahamaine/Solana-Devnet-December.git
 cd Solana-Devnet-December
 yarn install
 
-anchor keys sync            # puts YOUR program id into lib.rs + Anchor.toml
+anchor keys sync -p credits # puts YOUR credits program id into lib.rs + Anchor.toml
 anchor build
 anchor test --provider.cluster localnet   # full test suite on a local validator
 
 solana config set --url devnet
-anchor deploy --provider.cluster devnet
+anchor deploy -p credits --provider.cluster devnet   # pay_receivers is already live
 
 yarn create-mint            # Token-2022 credit mint, authority -> program PDA
 yarn init-config            # CREDITS_PER_USDC=100 by default
@@ -44,7 +48,7 @@ Addresses land in `deployments/devnet.json`.
 
 ## Web UI
 
-A Next.js front end for both programs lives in [`web/`](web/README.md): a spender pays receivers (`pay_receivers`), buy and spend credits, and admin controls. Phantom or Backpack on devnet. On Windows you only need Node.js:
+A Next.js app built on Solana Kit lives in [`web/`](web/README.md): sign in, top up, split a bill, see receipts. Paying receivers and the admin controls are on its "For crypto users" page. On Windows you only need Node.js:
 
 ```powershell
 cd web

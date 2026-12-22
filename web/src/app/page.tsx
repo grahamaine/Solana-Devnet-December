@@ -1,12 +1,69 @@
 "use client";
-import dynamic from "next/dynamic";
+import Link from "next/link";
+import { ActivityList } from "@/components/ActivityList";
+import { SignIn } from "@/components/SignIn";
+import { Card, Note, cls } from "@/components/ui";
+import { PRIVY_APP_ID } from "@/lib/config";
+import { formatUnits, usd } from "@/lib/format";
+import { useData } from "@/state/data";
+import { useSession } from "@/state/session";
 
-// Wallets only exist in the browser, so the dapp renders client-side only.
-const App = dynamic(() => import("@/components/App"), {
-  ssr: false,
-  loading: () => <p className="mx-auto mt-24 text-sm text-zinc-500">Loading…</p>,
-});
+function Welcome() {
+  return (
+    <div className="flex flex-col gap-7">
+      <section className="rise-in text-center">
+        <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
+          Split any bill.{" "}
+          <span className="block bg-gradient-to-r from-[#22d3ee] to-[#8b5cf6] bg-clip-text pb-1 italic text-transparent">Fair to the cent.</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[#aab7c0]">Top up a small balance and use a credit when you need it. No subscription.</p>
+      </section>
+      <div id="start" className="scroll-mt-24"><SignIn /></div>
+      <ol className="grid gap-3 text-sm sm:grid-cols-3">
+        {[PRIVY_APP_ID ? "Sign in with your email" : "Connect your wallet", "Top up your balance", "Split your first bill"].map((t, i) => (
+          <li key={t} className="flex items-center gap-3 text-[#d5dde2]">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#14f1b2]/15 text-xs font-semibold text-[#14f1b2]">{i + 1}</span>{t}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
-export default function Home() {
-  return <App />;
+function Home() {
+  const { shop, balances, status } = useData();
+  const credits = balances?.credits ?? 0n;
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="rise-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-black/40">
+        <h1 className="text-sm text-indigo-100">Your balance</h1>
+        <p className="mt-1 text-5xl font-bold" data-testid="credits">
+          {balances && shop ? formatUnits(credits, shop.creditDecimals) : status === "closed" ? "0" : "…"}
+          <span className="ml-2 text-lg font-semibold text-indigo-100">credits</span>
+        </p>
+        <p className="mt-3 text-sm text-indigo-100">{balances && shop ? <>Money ready to top up with: <strong>{usd(balances.usdc, shop.usdcDecimals)}</strong></> : "\u00a0"}</p>
+      </section>
+
+      {status === "closed" && <Note tone="bad">The shop isn&apos;t open yet. Please come back soon.</Note>}
+      {status === "error" && <Note tone="bad">We can&apos;t reach the network right now. Please reload in a moment.</Note>}
+
+      {balances && status === "ready" && (credits > 0n ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Link href="/split" className={cls.primary}>Split a bill</Link>
+          <Link href="/top-up" className={cls.outline}>Top up</Link>
+        </div>
+      ) : (
+        <Card title="You're signed in. Next step:">
+          <p className="text-sm text-[#aab7c0]">Add some credits, and you can split your first bill. It takes about a minute.</p>
+          <Link href="/top-up" className={cls.primary}>Top up your balance</Link>
+        </Card>
+      ))}
+      <Card title="Recent" right={<Link href="/history" className={cls.link}>See all</Link>}><ActivityList limit={3} /></Card>
+    </div>
+  );
+}
+
+export default function Page() {
+  const { session } = useSession();
+  return session ? <Home /> : <Welcome />;
 }

@@ -11,7 +11,12 @@ use crate::{constants::*, errors::CreditsError, events::CreditsPurchased, state:
 
 #[derive(Accounts)]
 pub struct BuyCredits<'info> {
+    /// Pays the rent for a first-time buyer's credit account. Can be the buyer,
+    /// or the app's sponsor so that a newcomer never needs SOL. It has no say
+    /// over the USDC or the credits: only `buyer` can move those.
     #[account(mut)]
+    pub payer: Signer<'info>,
+
     pub buyer: Signer<'info>,
 
     // has_one pins every mint and the treasury to what initialize recorded,
@@ -49,7 +54,7 @@ pub struct BuyCredits<'info> {
 
     #[account(
         init_if_needed,
-        payer = buyer,
+        payer = payer,
         associated_token::mint = credit_mint,
         associated_token::authority = buyer,
         associated_token::token_program = credit_token_program,

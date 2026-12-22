@@ -40,6 +40,7 @@ describe("credits (week 3)", () => {
   let buySig: string;
 
   const buyAccounts = () => ({
+    payer: buyer.publicKey,
     buyer: buyer.publicKey,
     usdcMint,
     creditMint,
@@ -167,6 +168,72 @@ describe("credits (week 3)", () => {
     }
   });
 
+  it("attack: the attacker's own account as the treasury", async () => {
+    // Owned by the attacker (here: the buyer paying themselves), right mint.
+    const attacker = Keypair.generate();
+    const attackerUsdc = await createAssociatedTokenAccount(connection, admin, usdcMint, attacker.publicKey);
+    const before = (await getAccount(connection, buyerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount;
+    try {
+      await program.methods
+        .buyCredits(new BN(1_000_000), new BN(1))
+        .accountsPartial({ ...buyAccounts(), treasury: attackerUsdc })
+        .signers([buyer])
+        .rpc();
+      expect.fail("should have thrown");
+    } catch (e: any) {
+      expect(String(e)).to.match(/ConstraintHasOne|has one|2001/i);
+    }
+    expect((await getAccount(connection, attackerUsdc, "confirmed")).amount).to.eq(0n);
+    expect((await getAccount(connection, buyerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount).to.eq(before);
+  });
+
+  it("attack: buying more than the wallet can pay for adds no credits", async () => {
+    const usdcBefore = (await getAccount(connection, buyerUsdc, "confirmed")).amount;
+    const creditsBefore = (await getAccount(connection, buyerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount;
+    try {
+      await program.methods.buyCredits(new BN(1_000_000_000), new BN(1)).accountsPartial(buyAccounts()).signers([buyer]).rpc();
+      expect.fail("should have thrown");
+    } catch (e: any) {
+      expect(String(e) + JSON.stringify(e.logs ?? [])).to.match(/insufficient funds|0x1\b/i);
+    }
+    expect((await getAccount(connection, buyerUsdc, "confirmed")).amount).to.eq(usdcBefore);
+    expect((await getAccount(connection, buyerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount).to.eq(creditsBefore);
+  });
+
+  it("a sponsor can pay rent and fees for a buyer who has never held SOL", async () => {
+    const newcomer = Keypair.generate();
+    const newcomerUsdc = await createAssociatedTokenAccount(connection, admin, usdcMint, newcomer.publicKey);
+    await mintTo(connection, admin, usdcMint, newcomerUsdc, admin, 1_000_000);
+    const newcomerCredits = getAssociatedTokenAddressSync(creditMint, newcomer.publicKey, false, TOKEN_2022_PROGRAM_ID);
+    await program.methods
+      .buyCredits(new BN(1_000_000), new BN(100))
+      .accountsPartial({
+        ...buyAccounts(),
+        payer: admin.publicKey, // the provider wallet is also the fee payer
+        buyer: newcomer.publicKey,
+        buyerUsdc: newcomerUsdc,
+        buyerCredits: newcomerCredits,
+      })
+      .signers([newcomer])
+      .rpc();
+    expect((await getAccount(connection, newcomerCredits, "confirmed", TOKEN_2022_PROGRAM_ID)).amount).to.eq(100n);
+    expect(await connection.getBalance(newcomer.publicKey, "confirmed")).to.eq(0);
+  });
+
+  it("attack: a sponsor cannot spend the buyer's USDC without the buyer's signature", async () => {
+    const ix = await program.methods
+      .buyCredits(new BN(1_000_000), new BN(1))
+      .accountsPartial({ ...buyAccounts(), payer: admin.publicKey })
+      .instruction();
+    ix.keys.find((k) => k.pubkey.equals(buyer.publicKey))!.isSigner = false;
+    try {
+      await provider.sendAndConfirm(new anchor.web3.Transaction().add(ix));
+      expect.fail("should have thrown");
+    } catch (e: any) {
+      expect(String(e) + JSON.stringify(e.logs ?? [])).to.match(/AccountNotSigner|0xbc2|3010/);
+    }
+  });
+
   it("credits cannot be transferred between wallets (Token-2022 NonTransferable)", async () => {
     const friend = Keypair.generate();
     const friendAta = await createAssociatedTokenAccount(connection, admin, creditMint, friend.publicKey, undefined, TOKEN_2022_PROGRAM_ID);
@@ -201,7 +268,7 @@ describe("credits (week 3)", () => {
       .withdraw(new BN(500_000))
       .accountsPartial({ admin: admin.publicKey, usdcMint, treasury, usdcTokenProgram: TOKEN_PROGRAM_ID })
       .rpc();
-    expect((await getAccount(connection, treasury)).amount).to.eq(1_000_000n);
+    expect((await getAccount(connection, treasury)).amount).to.eq(2_000_000n); // 1.5 + 1.0 sponsored - 0.5
   });
 
   it("the mint authority is the program PDA, and nobody else can mint", async () => {

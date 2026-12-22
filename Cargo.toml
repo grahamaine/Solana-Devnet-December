@@ -2,6 +2,10 @@
 members = ["programs/*"]
 resolver = "2"
 
+[workspace.package]
+# The Solana build tools ship cargo 1.84; newer crates that need edition 2024 fail there.
+rust-version = "1.84"
+
 [profile.release]
 overflow-checks = true
 lto = "fat"

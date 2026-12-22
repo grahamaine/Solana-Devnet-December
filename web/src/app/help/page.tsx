@@ -1,0 +1,37 @@
+import { Card, PageTitle } from "@/components/ui";
+import { PRIVY_APP_ID } from "@/lib/config";
+
+const QA: [string, string][] = [
+  ["Is this real money?", "No. This is a test version. Everything here is play money, so feel free to try things."],
+  ["What is a credit?", "It's what you spend in this app. One credit splits one bill. Credits stay on your account: they can't be sent to anyone else."],
+  ...((PRIVY_APP_ID
+    ? [
+        ["How do I sign in?", "Enter your email and type in the code we send you. There's no password. Use the same email next time to find your balance."],
+        ["Can I take my account with me?", "Yes. Go to Account and choose Export my key. Anyone who has that key controls your account, so never share it, not even with us."],
+      ]
+    : [["How do I sign in?", "Connect the wallet you already use. Email sign-in is coming soon."]]) as [string, string][]),
+  ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
+  ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
+  ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],
+];
+
+export default function Page() {
+  return (
+    <div className="flex flex-col gap-5">
+      <PageTitle title="Help">Short answers, no jargon.</PageTitle>
+      <Card>
+        <div className="divide-y divide-[#1c2b32]">
+          {QA.map(([q, a]) => (
+            <details key={q} className="py-3">
+              <summary className="cursor-pointer text-sm font-medium text-white marker:text-[#14f1b2]">{q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-[#aab7c0]">{a}</p>
+            </details>
+          ))}
+        </div>
+      </Card>
+      <Card title="Still stuck?">
+        <p className="text-sm text-[#aab7c0]">Message us on <a className="text-[#22d3ee] underline" href="https://wa.me/256742701202" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
+      </Card>
+    </div>
+  );
+}

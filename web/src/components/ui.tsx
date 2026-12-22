@@ -8,9 +8,11 @@ export const cls = {
   input:
     "min-w-0 rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#14f1b2]",
   primary:
-    "btn-shine rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#14f1b2] py-3 text-sm font-semibold text-black transition hover:brightness-110 disabled:opacity-50",
+    "btn-shine rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#14f1b2] min-h-12 px-4 py-3 text-center text-sm font-semibold text-black transition hover:brightness-110 disabled:opacity-50",
   secondary:
     "shrink-0 rounded-lg border border-[#1c2b32] bg-[#0f1a1f]/75 px-2.5 py-1.5 text-xs font-medium text-[#d5dde2] transition hover:border-[#14f1b2]/45 disabled:opacity-40",
+  outline:
+    "flex min-h-12 items-center justify-center rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#14f1b2]/45",
   link: "text-sm font-medium text-[#22d3ee] hover:text-[#14f1b2] disabled:opacity-40",
 };
 
@@ -65,11 +67,26 @@ export function AmountInput({
   );
 }
 
-export function Pill({ tone, children }: { tone: "green" | "red" | "indigo"; children: ReactNode }) {
+export function Note({ tone, children }: { tone: "good" | "bad" | "wait" | "plain"; children: ReactNode }) {
   const t = {
-    green: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-    red: "border-red-500/30 bg-red-500/10 text-red-300",
-    indigo: "border-[#8b5cf6]/40 bg-[#8b5cf6]/15 text-[#c4b5fd]",
+    good: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+    bad: "border-amber-500/30 bg-amber-500/10 text-amber-200",
+    wait: "border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#c5f3fb]",
+    plain: "border-[#1c2b32] bg-[#0f1a1f] text-[#d5dde2]",
   }[tone];
-  return <span className={`inline-flex w-fit rounded-full border px-2.5 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
+  return (
+    <div className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${t}`}>
+      {tone === "wait" && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[#22d3ee] border-t-transparent" aria-hidden />}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-white">{title}</h1>
+      {children && <p className="mt-2 text-sm leading-relaxed text-[#aab7c0]">{children}</p>}
+    </div>
+  );
 }

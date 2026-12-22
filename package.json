@@ -7,7 +7,8 @@
     "init-config": "ts-node scripts/initialize.ts",
     "buy": "ts-node scripts/buy-credits.ts",
     "verify": "ts-node scripts/verify-purchase.ts",
-    "test": "anchor test"
+    "test": "anchor test",
+    "local-setup": "ts-node scripts/local-setup.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",

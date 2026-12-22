@@ -16,6 +16,7 @@ import { getProgram } from "./program";
   const sig = await program.methods
     .buyCredits(usdcAmount, new BN(1)) // min_credits_out: set from a quote in a real UI
     .accountsPartial({
+      payer: wallet.publicKey,
       buyer: wallet.publicKey,
       usdcMint,
       creditMint,

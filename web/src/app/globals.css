@@ -11,26 +11,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-playfair), Georgia, serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
+  --font-display: "Playfair Display Variable", Georgia, serif;
 }
 
 body {
-  background:
-    radial-gradient(1200px 500px at 50% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
-    radial-gradient(
-      ellipse 62% 58% at 50% 40%,
-      rgba(7, 13, 16, 0.82) 0%,
-      rgba(7, 13, 16, 0.7) 55%,
-      rgba(7, 13, 16, 0.35) 100%
-    ),
-    url("/solana-bg.webp") center / cover no-repeat,
-    var(--background);
-  background-attachment: fixed;
+  background: radial-gradient(1200px 500px at 50% -10%, rgba(139, 92, 246, 0.16), transparent 60%) fixed, var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: "Geist Variable", system-ui, sans-serif;
 }
+
+/* The Solana artwork contains developer words, so only the "For crypto users" page shows it. */
+.solana-art {
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 40%, rgba(7, 13, 16, 0.82) 0%, rgba(7, 13, 16, 0.7) 55%, rgba(7, 13, 16, 0.35) 100%),
+    url("/solana-bg.webp") center / cover no-repeat;
+}
+
+:where(a, button, input, summary):focus-visible { outline: 2px solid #14f1b2; outline-offset: 2px; }
 
 /* ---- Motion (from Universal Pay) ---------------------------------------- */
 @keyframes rise-in {
@@ -80,22 +79,3 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rise-in, .aurora-blob-a, .aurora-blob-b, .aurora-grid, .btn-shine::after { animation: none; }
 }
-
-/* ---- Wallet adapter button, restyled to Pamoja's teal/cyan CTA -------- */
-.wallet-adapter-button.wallet-adapter-button-trigger {
-  height: auto;
-  padding: 0.5rem 1rem;
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  border-radius: 10px;
-  color: #000;
-  background-image: linear-gradient(270deg, #14f1b2 0%, #22d3ee 100%);
-  transition: filter 0.15s ease;
-}
-.wallet-adapter-button.wallet-adapter-button-trigger:not([disabled]):hover {
-  background-image: linear-gradient(270deg, #14f1b2 0%, #22d3ee 100%);
-  filter: brightness(1.08);
-}
-.wallet-adapter-button-start-icon { width: 18px; height: 18px; margin-right: 8px; }
