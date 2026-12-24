@@ -1,0 +1,22 @@
+# Criteria: 2026 · P1 · Solana Devnet December Credits
+
+Encode has not published judging criteria for the Solana Bootcamp December: it is a self-paced course with weekly checkpoints, not a judged hackathon. The criteria below are Encode's own words about what each part must deliver, copied from their emails. Weeks 4 to 6 have only their titles so far; add each week's list here word for word when its brief arrives.
+
+**Sources:** Encode Club email "Online at Encode in Dec" (4 Dec 2026) and Giles Mallinson's email "Two weeks in, and week three is where the money side stops being one payment" (11 Dec 2026).
+
+Scores are as of 24 Dec 2026, against commit [82fd52f](https://github.com/grahamaine/Solana-Devnet-December/tree/82fd52f).
+
+| Criterion (from the brief) | How we meet it | Evidence link | Score 1-5 |
+|---|---|---|---|
+| "Every exercise ends with something you deploy to devnet, so you finish with a portfolio of real Solana programs rather than a certificate." | pay_receivers is reported live on devnet. The credits program is built but not deployed yet. | [Anchor.toml](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/Anchor.toml), [pay_receivers on devnet](https://explorer.solana.com/address/7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1?cluster=devnet) | 2 |
+| "*Coverage:* tokens, program development, DeFi, NFTs and frontend integration." | Tokens (Token-2022 credits), two Anchor programs, Next.js front end on Solana Kit. Treasury and pricing are light DeFi. No NFTs in this repo. | [programs/](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs), [web/](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/web) | 3 |
+| "it checks payments properly instead of trusting the client" | Server checks the program event and token balance changes, buyer, treasury, age and replay. Tested on localnet only. | [app/verifyPurchase.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/app/verifyPurchase.ts), [tests/credits.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/credits.ts) | 4 |
+| "it moves USDC from inside your own program by calling the Token Program" | `buy_credits` calls `transfer_checked` on the Token Program into a PDA-owned treasury. Tested on localnet only. | [buy_credits.rs](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/buy_credits.rs) | 4 |
+| "A buy_credits instruction that takes USDC and adds credit in one transaction" | USDC in and credits minted in the same instruction, with a slippage guard and attack tests. Not yet on devnet. | [buy_credits.rs](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/buy_credits.rs), [tests/credits.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/credits.ts) | 3 |
+| "A Token-2022 token on devnet, connected to what you already built" | NonTransferable mint with on-mint metadata, made by `yarn create-mint`. Not created on devnet yet, because it needs the credits program there first. | [scripts/create-credit-mint.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/scripts/create-credit-mint.ts), [metadata/credit.json](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/metadata/credit.json) | 2 |
+| "A mint authority decision you can explain out loud" / "Write down who controls it and why before you move on." | Written decision: program PDA holds mint authority, no freeze authority; a test proves nobody else can mint. | [docs/MINT_AUTHORITY.md](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/docs/MINT_AUTHORITY.md), [tests/credits.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/credits.ts) | 5 |
+| "Week 4: Real Users" | Email or wallet sign-in, server-paid fees, beginner pages. User test sheet still empty. | [docs/FEE_SPONSOR.md](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/docs/FEE_SPONSOR.md), [docs/USER_TEST.md](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/docs/USER_TEST.md) | 2 |
+| "Week 5: Agents as Customers" | Not started (opens 29 Dec). | none | 1 |
+| "Week 6: Launch" | Not started (opens 29 Dec). | none | 1 |
+
+**To reach 4/5 on every row by 15 Jan 2027 (Stage 6):** deploy the credits program and create the mint on devnet, run `yarn buy` and `yarn verify` there and link the transactions, run the user test, then build weeks 5 and 6.
