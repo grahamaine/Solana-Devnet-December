@@ -27,14 +27,14 @@ export function ActivityList({ limit }: { limit: number }) {
   if (!items) return <p className="text-sm text-[#aab7c0]">Loading…</p>;
   if (!items.length) return <p className="text-sm text-[#aab7c0]">Nothing here yet. Your top-ups and bill splits will show up here.</p>;
   return (
-    <ul className="flex flex-col divide-y divide-[#1c2b32]">
+    <ul className="flex flex-col divide-y divide-[#23264a]">
       {items.map((a) => (
         <li key={a.signature} className="flex items-center justify-between gap-3 py-3">
           <div>
             <p className="text-sm font-medium text-white">{a.credits > 0n ? "Top-up" : "Bill split"}{a.usdc < 0n && ` · ${usd(-a.usdc, shop!.usdcDecimals)}`}</p>
             <p className="text-xs text-[#94a3ad]">
               {a.time && new Date(a.time * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}{" "}
-              <a className="underline underline-offset-2 hover:text-[#14f1b2]" href={explorerTx(a.signature)} target="_blank" rel="noreferrer">Receipt</a>
+              <a className="underline underline-offset-2 hover:text-[#0af0f5]" href={explorerTx(a.signature)} target="_blank" rel="noreferrer">Receipt</a>
             </p>
           </div>
           <span className={`text-sm font-semibold ${a.credits > 0n ? "text-emerald-300" : "text-[#d5dde2]"}`}>

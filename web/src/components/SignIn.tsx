@@ -50,7 +50,7 @@ function WalletButton({ wallet, onProblem }: { wallet: UiWallet; onProblem: (m: 
   const [connecting, connect] = useConnect(wallet);
   return (
     <button
-      className="flex min-h-12 items-center gap-3 rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-4 py-2.5 text-left text-sm font-medium text-white transition hover:border-[#14f1b2]/45 disabled:opacity-60"
+      className="flex min-h-12 items-center gap-3 rounded-xl border border-[#23264a] bg-[#02020c]/80 px-4 py-2.5 text-left text-sm font-medium text-white transition hover:border-[#0af0f5]/45 disabled:opacity-60"
       disabled={connecting}
       onClick={async () => {
         onProblem(null);
@@ -116,7 +116,7 @@ export function SignIn({ title = "Get started" }: { title?: string }) {
     <Card title={title}>
       <p className="text-sm text-[#aab7c0]">New here? Use your email. Nothing to install, nothing to memorise.</p>
       <EmailForm />
-      <div className="flex items-center gap-3 text-xs text-[#94a3ad]"><span className="h-px flex-1 bg-[#1c2b32]" />or<span className="h-px flex-1 bg-[#1c2b32]" /></div>
+      <div className="flex items-center gap-3 text-xs text-[#94a3ad]"><span className="h-px flex-1 bg-[#23264a]" />or<span className="h-px flex-1 bg-[#23264a]" /></div>
       {showWallets ? <WalletList /> : <button className={cls.outline} onClick={() => setShowWallets(true)}>I already have a wallet</button>}
     </Card>
   );

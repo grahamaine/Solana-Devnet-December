@@ -29,7 +29,7 @@ function Result({ result, onAgain }: { result: SplitResult; onAgain: () => void 
   };
   return (
     <Card title="Here's your split">
-      <ul className="divide-y divide-[#1c2b32]" data-testid="result">
+      <ul className="divide-y divide-[#23264a]" data-testid="result">
         {result.shares.map((s, i) => (
           <li key={i} className="flex justify-between py-2.5 text-base"><span className="text-[#d5dde2]">{s.name}</span><strong className="text-white">{money(s.cents)}</strong></li>
         ))}
@@ -106,7 +106,7 @@ function Split() {
         <legend className="mb-1.5 text-sm text-[#d5dde2]">Tip</legend>
         <div className="grid grid-cols-4 gap-2">
           {[0, 5, 10, 15].map((t) => (
-            <button key={t} type="button" aria-pressed={tip === t} onClick={() => setTip(t)} className={`min-h-11 rounded-xl border text-sm ${tip === t ? "border-[#14f1b2] bg-[#14f1b2]/10 text-white" : "border-[#1c2b32] bg-[#070d10]/80 text-[#d5dde2]"}`}>{t === 0 ? "None" : `${t}%`}</button>
+            <button key={t} type="button" aria-pressed={tip === t} onClick={() => setTip(t)} className={`min-h-11 rounded-xl border text-sm ${tip === t ? "border-[#0af0f5] bg-[#0af0f5]/10 text-white" : "border-[#23264a] bg-[#02020c]/80 text-[#d5dde2]"}`}>{t === 0 ? "None" : `${t}%`}</button>
           ))}
         </div>
       </fieldset>

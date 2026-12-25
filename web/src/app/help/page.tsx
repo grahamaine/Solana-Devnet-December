@@ -20,17 +20,17 @@ export default function Page() {
     <div className="flex flex-col gap-5">
       <PageTitle title="Help">Short answers, no jargon.</PageTitle>
       <Card>
-        <div className="divide-y divide-[#1c2b32]">
+        <div className="divide-y divide-[#23264a]">
           {QA.map(([q, a]) => (
             <details key={q} className="py-3">
-              <summary className="cursor-pointer text-sm font-medium text-white marker:text-[#14f1b2]">{q}</summary>
+              <summary className="cursor-pointer text-sm font-medium text-white marker:text-[#0af0f5]">{q}</summary>
               <p className="mt-2 text-sm leading-relaxed text-[#aab7c0]">{a}</p>
             </details>
           ))}
         </div>
       </Card>
       <Card title="Still stuck?">
-        <p className="text-sm text-[#aab7c0]">Message us on <a className="text-[#22d3ee] underline" href="https://wa.me/256742701202" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
+        <p className="text-sm text-[#aab7c0]">Message us on <a className="text-[#38c8ff] underline" href="https://wa.me/256742701202" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
       </Card>
     </div>
   );
