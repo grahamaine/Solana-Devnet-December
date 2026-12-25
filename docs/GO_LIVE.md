@@ -61,7 +61,7 @@ Project → Settings → Environment Variables, then redeploy:
 
 | Name | Value | Secret? |
 |---|---|---|
-| `NEXT_PUBLIC_CREDITS_PROGRAM_ID` | `programId` from `deployments/devnet.json` | no |
+| `NEXT_PUBLIC_CREDITS_PROGRAM_ID` | only for your own deploy: `programId` from `deployments/devnet.json`. Not needed for the program already in this repo | no |
 | `NEXT_PUBLIC_PRIVY_APP_ID` | Privy App ID | no |
 | `SPONSOR_SECRET_KEY` | the whole contents of `sponsor-keypair.json` | **yes** |
 | `RPC_URL` | devnet URL from an RPC provider | **yes** |

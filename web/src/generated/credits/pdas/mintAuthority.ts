@@ -19,7 +19,7 @@ export async function findMintAuthorityPda(
 ): Promise<ProgramDerivedAddress> {
   const {
     programAddress:
-      programAddressInput = "EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF" as Address<"EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF">,
+      programAddressInput = "6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW" as Address<"6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW">,
   } = config;
   const programAddress =
     typeof programAddressInput === "string"

@@ -20,7 +20,7 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF");
+declare_id!("6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW");
 
 #[program]
 pub mod credits {

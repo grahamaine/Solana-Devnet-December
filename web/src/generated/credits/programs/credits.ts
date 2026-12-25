@@ -61,7 +61,7 @@ import {
 import { findConfigPda, findMintAuthorityPda } from "../pdas";
 
 export const CREDITS_PROGRAM_ADDRESS =
-  "EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF" as Address<"EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF">;
+  "6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW" as Address<"6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW">;
 
 export enum CreditsAccount {
   Config,
@@ -210,7 +210,7 @@ export function identifyCreditsInstruction(
 }
 
 export type ParsedCreditsInstruction<
-  TProgram extends string = "EAc9Zzkv5uGoeTrwvAArmagENZpPmozbtyvfxdy1miqF",
+  TProgram extends string = "6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW",
 > =
   | ({
       instructionType: CreditsInstruction.BuyCredits;
