@@ -98,7 +98,7 @@ def on_ink(w, h, art_w):
 on_ink(1200, 630, 1200).save(APP / "opengraph-image.png")
 
 # ---- Page background: the mark and the paint, with the words taken out ----
-words = ndimage.binary_dilation(np.asarray(letters) > 8, iterations=7)
+words = ndimage.binary_dilation(np.asarray(letters) > 8, iterations=16)
 gap = np.asarray(Image.fromarray((words * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(5))).astype(float)[..., None] / 255
 glow = np.asarray(Image.fromarray(np.where(words[..., None], 0, rgb).astype("uint8")).filter(ImageFilter.GaussianBlur(20)))
 paint = Image.fromarray(np.clip(rgb * (1 - gap) + glow * gap, 0, 255).astype("uint8"))
