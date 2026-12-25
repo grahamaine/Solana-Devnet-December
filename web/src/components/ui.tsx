@@ -2,18 +2,18 @@
 import type { ReactNode } from "react";
 
 export const cls = {
-  card: "flex flex-col gap-3 rounded-3xl border border-[#1c2b32] bg-[#0f1a1f]/85 p-5 backdrop-blur-sm",
+  card: "flex flex-col gap-3 rounded-3xl border border-[#23264a] bg-[#0b0c1e]/85 p-5 backdrop-blur-sm",
   h2: "text-base font-medium text-white",
   muted: "text-xs text-[#7d8c96]",
   input:
-    "min-w-0 rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#14f1b2]",
+    "min-w-0 rounded-xl border border-[#23264a] bg-[#02020c]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#0af0f5]",
   primary:
-    "btn-shine rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#14f1b2] min-h-12 px-4 py-3 text-center text-sm font-semibold text-black transition hover:brightness-110 disabled:opacity-50",
+    "btn-shine rounded-xl bg-gradient-to-r from-[#b56bff] to-[#0af0f5] min-h-12 px-4 py-3 text-center text-sm font-semibold text-black transition hover:brightness-110 disabled:opacity-50",
   secondary:
-    "shrink-0 rounded-lg border border-[#1c2b32] bg-[#0f1a1f]/75 px-2.5 py-1.5 text-xs font-medium text-[#d5dde2] transition hover:border-[#14f1b2]/45 disabled:opacity-40",
+    "shrink-0 rounded-lg border border-[#23264a] bg-[#0b0c1e]/75 px-2.5 py-1.5 text-xs font-medium text-[#d5dde2] transition hover:border-[#0af0f5]/45 disabled:opacity-40",
   outline:
-    "flex min-h-12 items-center justify-center rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#14f1b2]/45",
-  link: "text-sm font-medium text-[#22d3ee] hover:text-[#14f1b2] disabled:opacity-40",
+    "flex min-h-12 items-center justify-center rounded-xl border border-[#23264a] bg-[#02020c]/80 px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#0af0f5]/45",
+  link: "text-sm font-medium text-[#38c8ff] hover:text-[#0af0f5] disabled:opacity-40",
 };
 
 export function Card({ title, right, children }: { title?: ReactNode; right?: ReactNode; children: ReactNode }) {
@@ -32,7 +32,7 @@ export function Card({ title, right, children }: { title?: ReactNode; right?: Re
 
 export function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#0f1a1f]/85 p-3.5">
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#0b0c1e]/85 p-3.5">
       <span className="text-[11px] font-medium uppercase tracking-wide text-[#7d8c96]">{label}</span>
       <span className="text-base font-medium text-white">{children}</span>
     </div>
@@ -54,7 +54,7 @@ export function AmountInput({
   width?: string;
 }) {
   return (
-    <div className="flex items-center rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-2 focus-within:border-[#14f1b2]">
+    <div className="flex items-center rounded-xl border border-[#23264a] bg-[#02020c]/80 px-2 focus-within:border-[#0af0f5]">
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -71,12 +71,12 @@ export function Note({ tone, children }: { tone: "good" | "bad" | "wait" | "plai
   const t = {
     good: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
     bad: "border-amber-500/30 bg-amber-500/10 text-amber-200",
-    wait: "border-[#22d3ee]/30 bg-[#22d3ee]/10 text-[#c5f3fb]",
-    plain: "border-[#1c2b32] bg-[#0f1a1f] text-[#d5dde2]",
+    wait: "border-[#38c8ff]/30 bg-[#38c8ff]/10 text-[#c5f3fb]",
+    plain: "border-[#23264a] bg-[#0b0c1e] text-[#d5dde2]",
   }[tone];
   return (
     <div className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${t}`}>
-      {tone === "wait" && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[#22d3ee] border-t-transparent" aria-hidden />}
+      {tone === "wait" && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[#38c8ff] border-t-transparent" aria-hidden />}
       <span>{children}</span>
     </div>
   );

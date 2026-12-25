@@ -12,7 +12,7 @@ function Row({ label, value, text }: { label: string; value?: string; text?: str
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
       <span className="text-[#94a3ad]">{label}</span>
-      {value ? <a href={explorerAddress(value)} target="_blank" rel="noreferrer" title={value} className="font-mono text-[#d5dde2] hover:text-[#14f1b2]">{shortAddr(value)} ↗</a> : <span className="font-mono text-[#d5dde2]">{text}</span>}
+      {value ? <a href={explorerAddress(value)} target="_blank" rel="noreferrer" title={value} className="font-mono text-[#d5dde2] hover:text-[#0af0f5]">{shortAddr(value)} ↗</a> : <span className="font-mono text-[#d5dde2]">{text}</span>}
     </div>
   );
 }

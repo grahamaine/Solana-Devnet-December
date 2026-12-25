@@ -85,8 +85,8 @@ export function PayReceiversPanel() {
       right={<span className="text-xs text-[#94a3ad]">{lamports === null ? "" : `${formatUnits(lamports, SOL_DECIMALS)} SOL · `}{rows.length}/{MAX_RECEIVERS}</span>}
     >
       {isSplit && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-3 py-2">
-          <span className="text-xs text-[#22d3ee]">Total to split</span>
+        <div className="flex items-center gap-2 rounded-xl border border-[#38c8ff]/30 bg-[#38c8ff]/10 px-3 py-2">
+          <span className="text-xs text-[#38c8ff]">Total to split</span>
           <input
             value={splitTotal}
             onChange={(e) => setSplitTotal(e.target.value)}
@@ -95,7 +95,7 @@ export function PayReceiversPanel() {
             className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-white outline-none"
           />
           <span className="text-xs text-[#7d8c96]">SOL</span>
-          <button onClick={splitEvenly} className="rounded-lg bg-gradient-to-r from-[#22d3ee] to-[#14f1b2] px-2.5 py-1 text-xs font-semibold text-black hover:brightness-110">
+          <button onClick={splitEvenly} className="rounded-lg bg-gradient-to-r from-[#b56bff] to-[#0af0f5] px-2.5 py-1 text-xs font-semibold text-black hover:brightness-110">
             Split evenly
           </button>
         </div>

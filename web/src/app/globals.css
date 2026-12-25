@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* Universal Pay layout, Pamoja's dark palette: near-black canvas over the
-   Solana art, dark glass cards, teal/cyan CTAs, purple glow, Playfair headlines. */
+/* Universal Pay layout, coloured from the SolanaSpender banner: near-black
+   canvas over its paint, dark glass cards, purple-to-cyan CTAs, Playfair headlines. */
 :root {
-  --background: #070d10;
+  --background: #02020c;
   --foreground: #aab7c0;
   color-scheme: dark;
 }
@@ -17,19 +17,26 @@
 }
 
 body {
-  background: radial-gradient(1200px 500px at 50% -10%, rgba(139, 92, 246, 0.16), transparent 60%) fixed, var(--background);
+  background: radial-gradient(1200px 500px at 50% -10%, rgba(168, 60, 255, 0.16), transparent 60%) fixed, var(--background);
   color: var(--foreground);
   font-family: "Geist Variable", system-ui, sans-serif;
 }
 
-/* The Solana artwork contains developer words, so only the "For crypto users" page shows it. */
-.solana-art {
+/* Paint from the SolanaSpender banner (scripts/build-brand.py), dimmed most where text sits on it. */
+.brand-art {
   background:
-    radial-gradient(ellipse 62% 58% at 50% 40%, rgba(7, 13, 16, 0.82) 0%, rgba(7, 13, 16, 0.7) 55%, rgba(7, 13, 16, 0.35) 100%),
-    url("/solana-bg.webp") center / cover no-repeat;
+    linear-gradient(rgba(2, 2, 12, 0.78), rgba(2, 2, 12, 0.78)),
+    url("/bg-tall.webp") center / cover no-repeat;
+}
+@media (min-width: 768px) and (orientation: landscape) {
+  .brand-art {
+    background:
+      radial-gradient(ellipse 45% 90% at 50% 45%, rgba(2, 2, 12, 0.86) 45%, rgba(2, 2, 12, 0.4) 100%),
+      url("/bg-wide.webp") center / cover no-repeat;
+  }
 }
 
-:where(a, button, input, summary):focus-visible { outline: 2px solid #14f1b2; outline-offset: 2px; }
+:where(a, button, input, summary):focus-visible { outline: 2px solid #0af0f5; outline-offset: 2px; }
 
 /* ---- Motion (from Universal Pay) ---------------------------------------- */
 @keyframes rise-in {

@@ -88,14 +88,14 @@ function TopUp() {
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Amount">
           {PACKS.map((p) => (
             <button key={p} aria-pressed={amount === p} disabled={move.busy} onClick={() => { setAmount(p); move.reset(); }}
-              className={`flex flex-col items-center rounded-2xl border py-3 transition ${amount === p ? "border-[#14f1b2] bg-[#14f1b2]/10" : "border-[#1c2b32] bg-[#070d10]/80 hover:border-[#14f1b2]/45"}`}>
+              className={`flex flex-col items-center rounded-2xl border py-3 transition ${amount === p ? "border-[#0af0f5] bg-[#0af0f5]/10" : "border-[#23264a] bg-[#02020c]/80 hover:border-[#0af0f5]/45"}`}>
               <span className="text-xl font-semibold text-white">${p}</span>
               <span className="text-xs text-[#aab7c0]">{credits(quoteFor(parseUnits(p, shop.usdcDecimals)!).credits)} credits</span>
             </button>
           ))}
         </div>
         <label className="flex items-center gap-3 text-sm text-[#aab7c0]">Other amount
-          <span className="flex flex-1 items-center rounded-xl border border-[#1c2b32] bg-[#070d10]/80 px-3 focus-within:border-[#14f1b2]">$
+          <span className="flex flex-1 items-center rounded-xl border border-[#23264a] bg-[#02020c]/80 px-3 focus-within:border-[#0af0f5]">$
             <input inputMode="decimal" value={amount} disabled={move.busy} onChange={(e) => { setAmount(e.target.value); move.reset(); }} className="w-full bg-transparent px-1 py-2.5 text-white outline-none" />
           </span>
         </label>

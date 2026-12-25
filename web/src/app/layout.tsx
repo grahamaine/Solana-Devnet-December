@@ -6,9 +6,15 @@ import "@fontsource-variable/playfair-display/wght-italic.css";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 
+const title = "SolanaSpender: split bills with simple credits";
+const description = "Sign in with your email or a wallet, top up, and split a bill to the cent. A test app on Solana devnet.";
+
 export const metadata: Metadata = {
-  title: "SolanaSpender: split bills with simple credits",
-  description: "Sign in with your email or a wallet, top up, and split a bill to the cent. A test app on Solana devnet.",
+  metadataBase: new URL("https://solana-devnet-december-spender.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, siteName: "SolanaSpender", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
