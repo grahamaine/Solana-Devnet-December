@@ -31,15 +31,13 @@ git clone https://github.com/grahamaine/Solana-Devnet-December.git
 cd Solana-Devnet-December
 yarn install
 
-anchor keys sync -p credits # puts YOUR credits program id into lib.rs + Anchor.toml
 anchor build
 anchor test --provider.cluster localnet   # full test suite on a local validator
+```
 
-solana config set --url devnet
-anchor deploy -p credits --provider.cluster devnet   # pay_receivers is already live
+Devnet needs a different build (SBPF v3), so deploy with step 1 of [`docs/GO_LIVE.md`](docs/GO_LIVE.md), not `anchor deploy`. Then:
 
-yarn create-mint            # Token-2022 credit mint, authority -> program PDA
-yarn init-config            # CREDITS_PER_USDC=100 by default
+```bash
 yarn buy 1                  # pay 1 devnet USDC, receive 100 credits
 yarn verify <signature>     # what your API does before unlocking anything
 ```
