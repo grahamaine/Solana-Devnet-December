@@ -4,16 +4,38 @@ Run steps 1 to 3 inside **Ubuntu (WSL)**, not Git Bash.
 
 ## 1. Deploy the credits program
 
+Devnet only accepts programs built for SBPF v3. Plain `anchor build` makes an older version that devnet
+rejects ("invalid account data"), so build and deploy with the Solana CLI **4.3.0**. `solana --version` shows
+yours; to install it:
+
 ```bash
-anchor keys sync -p credits        # writes your program id into lib.rs and Anchor.toml
-anchor build
-anchor deploy -p credits --provider.cluster devnet
-yarn install
-yarn create-mint                   # credit token, mint authority -> program PDA
-yarn init-config                   # 100 credits per $1
+sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.0/install)"
 ```
 
-Run `yarn init-config` straight after deploying: the first wallet to call `initialize` becomes the admin.
+You need about **0.8 devnet SOL** in your wallet (the program is about 293 KB). Check with `solana balance -u devnet`.
+
+```bash
+yarn install
+anchor keys sync -p credits        # writes your program id into lib.rs and Anchor.toml
+cargo build-sbf --arch v3 --manifest-path programs/credits/Cargo.toml
+mkdir -p target/idl target/types
+anchor idl build -p credits -o target/idl/credits.json -t target/types/credits.ts
+```
+
+Then deploy and set up in one go. The first wallet to call `initialize` becomes the admin, so don't leave a gap:
+
+```bash
+solana program deploy target/deploy/credits.so --program-id target/deploy/credits-keypair.json -u devnet \
+  && yarn create-mint \
+  && yarn init-config              # 100 credits per $1
+```
+
+`create-mint` and `init-config` are run once. If one stops, fix the cause and run only what is left.
+The addresses are saved in `deployments/devnet.json`; `programId` in it is your credits id for step 4.
+Keep `target/deploy/credits-keypair.json` safe: it holds your program's address.
+
+To check it, get devnet USDC from https://faucet.circle.com, then run `yarn buy 1` and `yarn verify <signature>`.
+
 Leave `pay_receivers` alone, it is already live.
 
 ## 2. Make the sponsor wallet
@@ -39,7 +61,7 @@ Project → Settings → Environment Variables, then redeploy:
 
 | Name | Value | Secret? |
 |---|---|---|
-| `NEXT_PUBLIC_CREDITS_PROGRAM_ID` | your credits id from `Anchor.toml` | no |
+| `NEXT_PUBLIC_CREDITS_PROGRAM_ID` | `programId` from `deployments/devnet.json` | no |
 | `NEXT_PUBLIC_PRIVY_APP_ID` | Privy App ID | no |
 | `SPONSOR_SECRET_KEY` | the whole contents of `sponsor-keypair.json` | **yes** |
 | `RPC_URL` | devnet URL from an RPC provider | **yes** |

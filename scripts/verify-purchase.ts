@@ -10,11 +10,11 @@ const redeemed = new Set<string>(); // use a DB table with a UNIQUE(signature) c
   const sig = process.argv[2];
   const buyer = process.argv[3];
   if (!sig) throw new Error("Usage: yarn verify <signature> [buyerPubkey]");
-  const { connection, idl, programId, wallet } = getProgram();
+  const { connection, program, programId, wallet } = getProgram();
   const dep = readDeployment();
   const result = await verifyPurchase({
     connection,
-    idl,
+    idl: program.idl, // the camelCased copy: the raw file has snake_case event fields
     programId,
     signature: sig,
     expected: {
