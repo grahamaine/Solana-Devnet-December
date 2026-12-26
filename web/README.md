@@ -27,6 +27,7 @@ Settings are in [`.env.example`](.env.example); going live is in [`../docs/GO_LI
 
 To run everything on your own machine instead of devnet (WSL): start `solana-test-validator` with both programs
 loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402`, `npm run test:mobile-money`, `npm run test:send`, `npm run test:bills`, `npm run test:pay-workers` and `npm run test:collections`.
+`npm run test:languages` checks the translations and needs nothing running.
 `scripts/test-localnet.sh web` in the repo root does all of that in one go.
 
 ## Layout
@@ -34,6 +35,8 @@ loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm r
 ```
 src/state/        sign-in (session, PrivyIsland), data, useMove (every payment state)
 public/sw.js      the offline page for the installed app; never stores balances or payments
+src/app/[lang]/   every page, built once per language; the address people see has no language in it
+src/i18n/         Luganda and Swahili text, see ../docs/LANGUAGES.md
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
 src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, bills, pay-list, collect, use, x402/split
