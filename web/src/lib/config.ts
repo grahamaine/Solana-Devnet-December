@@ -9,6 +9,9 @@ export const CHAIN = "solana:devnet" as const;
 export const X402_NETWORK = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" as const;
 export const PUBLIC_RPC = "https://api.devnet.solana.com";
 
+/** Real dollars. Anything that gives test money away refuses to run with these. */
+export const MAINNET_USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
 /** Your own deploy (env var) wins over the id baked into the IDL. */
 export const CREDITS_PROGRAM_ID = address(process.env.NEXT_PUBLIC_CREDITS_PROGRAM_ID || CREDITS_PROGRAM_ADDRESS);
 export const PAY_RECEIVERS_PROGRAM_ID = address(

@@ -7,7 +7,7 @@ import { FriendlyError } from "../errors";
 // survive restarts and are shared by all server instances without a database.
 const PER_USER_PER_HOUR = 20;
 
-async function countSince(account: Address, seconds: number, limit: number) {
+export async function countSince(account: Address, seconds: number, limit: number) {
   const list = await serverRpc.getSignaturesForAddress(account, { limit, commitment: "confirmed" }).send();
   const since = Date.now() / 1000 - seconds;
   return list.filter((s) => !s.blockTime || Number(s.blockTime) > since).length;
