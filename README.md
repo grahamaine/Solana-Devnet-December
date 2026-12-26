@@ -12,6 +12,7 @@ It sells one thing: a bill split fairly, to the cent. People pay **1 credit** (1
 - **No SOL needed:** the server pays fees and deposits, and only for our own program. See [`docs/FEE_SPONSOR.md`](docs/FEE_SPONSOR.md).
 - **Pay per request:** an [x402](https://docs.x402.org) paywall any script can pay. See [`docs/X402.md`](docs/X402.md).
 - **Mobile money (test):** top up in Uganda shillings, or send to a phone in Rwanda or Uganda, through MTN's test system. See [`docs/MOBILE_MONEY.md`](docs/MOBILE_MONEY.md).
+- **Savings groups:** a cash round with no treasurer. Members agree the terms, pay the same each round, and a program sends the pot to whoever's turn it is. See [`docs/SAVINGS_GROUPS.md`](docs/SAVINGS_GROUPS.md).
 - **Go live:** [`docs/GO_LIVE.md`](docs/GO_LIVE.md). **User test sheet:** [`docs/USER_TEST.md`](docs/USER_TEST.md). **Progress:** [`PIPELINE-PROJECT.md`](PIPELINE-PROJECT.md).
 
 ## Not in this version
@@ -86,6 +87,7 @@ app/verifyPurchase.ts    server-side payment verification
 tests/credits.ts         localnet integration tests
 web/                     the website, the x402 paywall and the buyer script
 docs/MINT_AUTHORITY.md   the week 3 decision, written down
+programs/savings_group/  the savings group program (docs/SAVINGS_GROUPS.md)
 ```
 
 ---

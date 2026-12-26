@@ -1,6 +1,7 @@
 import { address } from "@solana/kit";
 import { CREDITS_PROGRAM_ADDRESS } from "@/generated/credits";
 import { PAY_RECEIVERS_PROGRAM_ADDRESS } from "@/generated/pay_receivers";
+import { SAVINGS_GROUP_PROGRAM_ADDRESS } from "@/generated/savings_group";
 
 // Everything in this file is public. Secrets live in lib/server/env.ts.
 export const CLUSTER = "devnet";
@@ -17,6 +18,7 @@ export const CREDITS_PROGRAM_ID = address(process.env.NEXT_PUBLIC_CREDITS_PROGRA
 export const PAY_RECEIVERS_PROGRAM_ID = address(
   process.env.NEXT_PUBLIC_PAY_RECEIVERS_PROGRAM_ID || PAY_RECEIVERS_PROGRAM_ADDRESS
 );
+export const SAVINGS_PROGRAM_ID = address(process.env.NEXT_PUBLIC_SAVINGS_PROGRAM_ID || SAVINGS_GROUP_PROGRAM_ADDRESS);
 
 /** Email sign-in. Without an app id only the "connect a wallet" door is shown. The id is public by design. */
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "";

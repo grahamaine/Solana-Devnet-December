@@ -7,7 +7,7 @@ import {
 
 export type Problem = { message: string; action?: "top-up" | "test-money" | "retry"; cancelled?: boolean };
 
-/** Error codes from programs/credits/src/errors.rs, plus the few that Anchor and the Token Program can raise. */
+/** Error codes from programs/credits/src/errors.rs (6000s) and programs/savings_group/src/errors.rs (6100s), plus the few that Anchor and the Token Program can raise. */
 const BY_CODE: Record<number, Problem> = {
   1: { message: "You don't have enough for this.", action: "top-up" },
   3012: { message: "You don't have enough for this.", action: "top-up" },
@@ -15,6 +15,17 @@ const BY_CODE: Record<number, Problem> = {
   6001: { message: "Enter an amount above zero." },
   6002: { message: "That amount is too small to buy a credit." },
   6003: { message: "The price just changed. Nothing was charged, so please check the new price.", action: "retry" },
+  6101: { message: "This group is full." },
+  6102: { message: "You're already in this group." },
+  6103: { message: "You're not a member of this group." },
+  6104: { message: "The group has moved on since you opened this page. Nothing was charged." },
+  6107: { message: "The members or the order just changed. Please read them again before you agree." },
+  6108: { message: "You've already paid for this round." },
+  6109: { message: "You've already paid for that round." },
+  6110: { message: "The pot can't be sent yet. It waits for everyone to pay, or for the due date." },
+  6111: { message: "Whose turn it is just changed. Please check and try again." },
+  6112: { message: "That money can't be taken back right now." },
+  6113: { message: "Someone still owes money, so the group stays open." },
 };
 
 /** An error and everything that caused it. */

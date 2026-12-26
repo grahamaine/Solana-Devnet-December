@@ -1,10 +1,12 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ActivityList } from "@/components/ActivityList";
 import { SignIn } from "@/components/SignIn";
 import { Card, Note, TestBadge, cls } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { formatUnits, usd } from "@/lib/format";
+import { savingsOpen } from "@/lib/savings";
 import { useData } from "@/state/data";
 import { useSession } from "@/state/session";
 
@@ -31,7 +33,9 @@ function Welcome() {
 }
 
 function Home() {
-  const { shop, balances, status, sendToPhone } = useData();
+  const { rpc, shop, balances, status, sendToPhone } = useData();
+  const [groupsOpen, setGroupsOpen] = useState(false); // hidden until the program is on the network
+  useEffect(() => { if (rpc) savingsOpen(rpc).then(setGroupsOpen).catch(console.warn); }, [rpc]);
   const credits = balances?.credits ?? 0n;
   return (
     <div className="flex flex-col gap-5">
@@ -58,6 +62,12 @@ function Home() {
           <Link href="/top-up" className={cls.primary}>Top up your balance</Link>
         </Card>
       ))}
+      {groupsOpen && (
+        <Card title="Save with a group">
+          <p className="text-sm text-[#aab7c0]">A cash round where nobody has to hold the cash. Each round the pot goes to one member.</p>
+          <Link href="/groups" className={cls.outline}>Savings groups</Link>
+        </Card>
+      )}
       {sendToPhone && (
         <Card title="Send money to a phone" right={<TestBadge />}>
           <p className="text-sm text-[#aab7c0]">To mobile money in Rwanda or Uganda. They don&apos;t need an account here.</p>

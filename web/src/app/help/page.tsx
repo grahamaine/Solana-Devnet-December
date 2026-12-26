@@ -12,6 +12,7 @@ const QA: [string, string][] = [
     : [["How do I sign in?", "Connect the wallet you already use. Email sign-in is coming soon."]]) as [string, string][]),
   ["Can I pay with mobile money?", "You can try it. It runs on MTN's test system, so no real shillings leave your phone and no prompt arrives. We send your number to MTN and don't keep it."],
   ["Can I send money to a phone?", "You can try it with Rwanda and Uganda. It runs on MTN's test system, so nothing reaches the phone. If MTN can't deliver it, your money comes back by itself."],
+  ["Who holds a savings group's money?", "A program on the public record, not a person. It only pays the member whose turn it is, so nobody can walk off with the pot, not even whoever started the group. While this is a test, we can still update that program ourselves."],
   ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
   ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
   ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],
