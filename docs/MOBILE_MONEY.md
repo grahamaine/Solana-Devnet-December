@@ -77,6 +77,9 @@ Moving real money needs a registered business approved by MTN, a live rate, a ba
 
 ## Tests
 
+The first top-up through MTN itself worked on the live site on 26 Dec 2026: UGX 10,000 became $2.31. Sending to a phone has not
+been run against MTN yet.
+
 `npm run test:mobile-money` uses a stand-in for MTN on your own machine. It pays, fails, claims twice, claims six times at
 once, edits an order, underpays, and tries to drain the pot. `npm run test:send` sends, refunds, and tries to fake a payment, reuse one, swap orders and
 change a signed payment. `scripts/test-localnet.sh web` sets it all up.

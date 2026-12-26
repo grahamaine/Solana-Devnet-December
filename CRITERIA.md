@@ -62,6 +62,6 @@ Copied word for word.
 |---|---|---|
 | "Your frontend reads balances and credits with Solana Kit and shows them clearly." | Yes | [chain.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/src/lib/chain.ts) |
 | "Users can top up and spend from the page, with every state designed." | Yes, both done on the live site | [useMove.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/src/state/useMove.ts) |
-| "Both sign-in doors work: connect a wallet, or email with an embedded wallet." | Both are built. **It isn't recorded yet which one was used on the live site** | [SignIn.tsx](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/src/components/SignIn.tsx) |
+| "Both sign-in doors work: connect a wallet, or email with an embedded wallet." | Email works on the live site (screenshot, 26 Dec), including a mobile money top-up. **Connecting a wallet on the live site isn't recorded yet** | [SignIn.tsx](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/src/components/SignIn.tsx) |
 | "Your server pays fees, and only for your own program's transactions." | Yes | [docs/FEE_SPONSOR.md](https://github.com/grahamaine/Solana-Devnet-December/blob/main/docs/FEE_SPONSOR.md) |
 | "A non-crypto friend topped up and used your app without asking you anything." | **Not done** | [docs/USER_TEST.md](https://github.com/grahamaine/Solana-Devnet-December/blob/main/docs/USER_TEST.md) |
