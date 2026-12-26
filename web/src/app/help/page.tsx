@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 
@@ -31,6 +32,9 @@ export default function Page() {
             </details>
           ))}
         </div>
+      </Card>
+      <Card title="Want the full story?">
+        <p className="text-sm text-[#aab7c0]"><Link className="text-[#38c8ff] underline" href="/docs">How it works</Link> explains each step, with real test payments you can check.</p>
       </Card>
       <Card title="Still stuck?">
         <p className="text-sm text-[#aab7c0]">Message us on <a className="text-[#38c8ff] underline" href="https://wa.me/256742701202" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
