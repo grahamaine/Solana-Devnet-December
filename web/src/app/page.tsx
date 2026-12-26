@@ -71,6 +71,10 @@ function Home() {
           <Link href="/bills/request" className={cls.outline}>Ask for payment</Link>
         </div>
       </Card>
+      <Card title="Collect money together">
+        <p className="text-sm text-[#aab7c0]">One link for school fees, a wedding or a funeral. People can give without an account.</p>
+        <Link href="/collect" className={cls.outline}>Start a collection</Link>
+      </Card>
       <Card title="Recent" right={<Link href="/history" className={cls.link}>See all</Link>}><ActivityList limit={3} /></Card>
     </div>
   );

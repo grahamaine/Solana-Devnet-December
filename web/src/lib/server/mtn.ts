@@ -54,9 +54,9 @@ async function status(p: Product, path: string, amount: number): Promise<MoneySt
 const phoneNumber = (partyId: string) => ({ partyIdType: "MSISDN", partyId });
 
 /** Asks a phone for money. `ref` is a UUID we choose. */
-export async function requestPayment(ref: string, phone: string, amount: number) {
+export async function requestPayment(ref: string, phone: string, amount: number, what = "SolanaSpender top-up") {
   const res = await post(COLLECTIONS, "/v1_0/requesttopay", ref, {
-    amount: String(amount), payer: phoneNumber(phone), payerMessage: "SolanaSpender top-up", payeeNote: "SolanaSpender top-up",
+    amount: String(amount), payer: phoneNumber(phone), payerMessage: what, payeeNote: what,
   });
   if (!res.ok) throw refused(COLLECTIONS, "request", res);
 }
