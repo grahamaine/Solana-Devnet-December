@@ -16,25 +16,31 @@ const fingerprint = (message: ArrayLike<number>) => createHash("sha256").update(
 
 /**
  * Builds a payment for a user to sign: their dollars to `to`, and a marker named `ref` in the same transaction, so the
- * same `ref` can never be paid twice. `label` lets us count them later. Not signed by us yet.
+ * same `ref` can never be paid twice. `label` lets us count them later. `more` pays other people too, all or none. Not signed by us yet.
  */
 export async function buildUserPayment(
-  sponsorAddress: Address, shop: Shop, p: { user: Address; to: Address; amount: bigint; ref: string; label: Address | Address[] }
+  sponsorAddress: Address, shop: Shop,
+  p: { user: Address; to: Address; amount: bigint; ref: string; label: Address | Address[]; more?: { to: Address; amount: bigint }[] }
 ) {
   const [sponsor, user] = [createNoopSigner(sponsorAddress), createNoopSigner(p.user)];
-  const [marker, source, destination, rent] = await Promise.all([
-    markerFor(sponsorAddress, p.ref), usdcAccount(p.user, shop.usdcMint), usdcAccount(p.to, shop.usdcMint),
+  const paid = [{ to: p.to, amount: p.amount }, ...(p.more ?? [])];
+  const [marker, source, destinations, rent] = await Promise.all([
+    markerFor(sponsorAddress, p.ref), usdcAccount(p.user, shop.usdcMint), Promise.all(paid.map((x) => usdcAccount(x.to, shop.usdcMint))),
     serverRpc.getMinimumBalanceForRentExemption(MARKER_SIZE).send(),
   ]);
-  const transfer = getTransferCheckedInstruction({
-    source, mint: shop.usdcMint, destination, authority: user, amount: p.amount, decimals: shop.usdcDecimals,
-  });
+  const [transfer, ...others] = paid.map((x, i) => getTransferCheckedInstruction({
+    source, mint: shop.usdcMint, destination: destinations[i], authority: user, amount: x.amount, decimals: shop.usdcDecimals,
+  }));
   const labels = [p.label].flat().map((address) => ({ address, role: AccountRole.READONLY }));
-  return compileForUser(sponsor, [leaveMarker(sponsor, marker, p.ref, rent), { ...transfer, accounts: [...transfer.accounts, ...labels] }]);
+  return compileForUser(
+    sponsor,
+    [leaveMarker(sponsor, marker, p.ref, rent), { ...transfer, accounts: [...transfer.accounts, ...labels] }, ...others],
+    50_000 + 10_000 * paid.length
+  );
 }
 
 /** Anything we pay the fee for and the user signs, exactly as built here. `payment` is what submitUserPayment checks it against. */
-export async function compileForUser(sponsor: TransactionSigner, instructions: Instruction[]) {
+export async function compileForUser(sponsor: TransactionSigner, instructions: Instruction[], units = 60_000) {
   const { value: blockhash } = await serverRpc.getLatestBlockhash({ commitment: "confirmed" }).send();
   const tx = compileTransaction(pipe(
     createTransactionMessage({ version: 0 }),
@@ -42,7 +48,7 @@ export async function compileForUser(sponsor: TransactionSigner, instructions: I
     (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
     (m) => appendTransactionMessageInstructions([
       // Already here so that wallets don't add their own and change what we built.
-      getSetComputeUnitLimitInstruction({ units: 60_000 }),
+      getSetComputeUnitLimitInstruction({ units }),
       getSetComputeUnitPriceInstruction({ microLamports: 1_000n }),
       ...instructions,
     ], m)

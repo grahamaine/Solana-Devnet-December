@@ -73,6 +73,12 @@ function Home() {
           <Link href="/bills/request" className={cls.outline}>Ask for payment</Link>
         </div>
       </Card>
+      {sendToPhone && (
+        <Card title="Pay your workers" right={<TestBadge />}>
+          <p className="text-sm text-[#aab7c0]">One list, one approval, everyone paid. In shillings, to MTN phones or accounts here.</p>
+          <Link href="/pay-workers" className={cls.outline}>Pay a list</Link>
+        </Card>
+      )}
       <Card title="Collect money together">
         <p className="text-sm text-[#aab7c0]">One link for school fees, a wedding or a funeral. People can give without an account.</p>
         <Link href="/collect" className={cls.outline}>Start a collection</Link>
