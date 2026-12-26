@@ -22,7 +22,7 @@ npm run dev     # http://localhost:3000
 Settings are in [`.env.example`](.env.example); going live is in [`../docs/GO_LIVE.md`](../docs/GO_LIVE.md).
 
 To run everything on your own machine instead of devnet (WSL): start `solana-test-validator` with both programs
-loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack` and `npm run test:x402`.
+loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402` and `npm run test:mobile-money`.
 `scripts/test-localnet.sh web` in the repo root does all of that in one go.
 
 ## Layout
@@ -31,7 +31,7 @@ loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm r
 src/state/        sign-in (session, PrivyIsland), data, useMove (every payment state)
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
-src/app/api/      config, rpc proxy, sponsor, test-money, use, x402/split
+src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, use, x402/split
 src/generated/    typed clients from the IDLs (npm run generate)
 ```
 

@@ -10,6 +10,7 @@ const QA: [string, string][] = [
         ["Can I take my account with me?", "Yes. Go to Account and choose Export my key. Anyone who has that key controls your account, so never share it, not even with us."],
       ]
     : [["How do I sign in?", "Connect the wallet you already use. Email sign-in is coming soon."]]) as [string, string][]),
+  ["Can I pay with mobile money?", "You can try it. It runs on MTN's test system, so no real shillings leave your phone and no prompt arrives. We send your number to MTN and don't keep it."],
   ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
   ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
   ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],

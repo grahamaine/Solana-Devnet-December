@@ -10,6 +10,8 @@ type Ctx = {
   /** Pays users' fees, or null when switched off. */
   sponsor: Address | null;
   testMoney: boolean;
+  /** Mobile money top-ups are switched on. */
+  mobileMoney: boolean;
   shop: Shop | null;
   status: "loading" | "ready" | "closed" | "error";
   balances: Balances | null;
@@ -22,7 +24,7 @@ export const useData = () => useContext(DataContext)!;
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const { session } = useSession();
-  const [setup, setSetup] = useState<Pick<Ctx, "rpc" | "sponsor" | "testMoney">>({ rpc: null, sponsor: null, testMoney: false });
+  const [setup, setSetup] = useState<Pick<Ctx, "rpc" | "sponsor" | "testMoney" | "mobileMoney">>({ rpc: null, sponsor: null, testMoney: false, mobileMoney: false });
   const [shop, setShop] = useState<Shop | null>(null);
   const [status, setStatus] = useState<Ctx["status"]>("loading");
   const [balances, setBalances] = useState<Balances | null>(null);
@@ -34,7 +36,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       .then((r) => r.json())
       .then((c) => setSetup({
         rpc: makeRpc(c.rpcProxy ? `${location.origin}/api/rpc` : PUBLIC_RPC),
-        sponsor: c.sponsor ? address(c.sponsor) : null, testMoney: c.testMoney,
+        sponsor: c.sponsor ? address(c.sponsor) : null, testMoney: c.testMoney, mobileMoney: c.mobileMoney,
       }))
       .catch(() => setStatus("error"));
   }, []);

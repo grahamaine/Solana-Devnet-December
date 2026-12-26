@@ -37,7 +37,7 @@ const sponsorIt = async (payer: TransactionSigner, ixs: Instruction[]) => post("
   const sol = async (a: Address) => (await rpc.getBalance(a, { commitment: "confirmed" }).send()).value;
   const user: KeyPairSigner = await generateKeyPairSigner();
   const thief: KeyPairSigner = await generateKeyPairSigner();
-  check("config leaks no secrets", !JSON.stringify(cfg).includes("[") && Object.keys(cfg).length === 3, cfg);
+  check("config leaks no secrets", !JSON.stringify(cfg).includes("[") && Object.keys(cfg).length === 4, cfg);
 
   console.log("A newcomer with nothing at all");
   const gift = await post("/api/test-money", { address: user.address });

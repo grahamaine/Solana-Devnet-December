@@ -16,7 +16,7 @@ wait_for() { # url, seconds
   echo "Nothing answered at $1" >&2; return 1
 }
 
-for port in 8899 3000 4402; do
+for port in 8899 3000 4402 4403; do
   if (: </dev/tcp/127.0.0.1/$port) 2>/dev/null; then echo "Something is already running on port $port. Stop it first." >&2; exit 1; fi
 done
 solana-keygen new --no-bip39-passphrase --silent -o "$WORK/wallet.json" >/dev/null
@@ -36,6 +36,7 @@ case "${1:-}" in
     PIDS+=($!)
     wait_for http://localhost:3000/api/config 60 || { cat "$WORK/web.log"; exit 1; }
     npm run attack || { cat "$WORK/web.log"; exit 1; }
-    npm run test:x402 || { cat "$WORK/web.log"; exit 1; } ;;
+    npm run test:x402 || { cat "$WORK/web.log"; exit 1; }
+    npm run test:mobile-money || { cat "$WORK/web.log"; exit 1; } ;;
   *) echo "Usage: $0 programs | web" >&2; exit 2 ;;
 esac

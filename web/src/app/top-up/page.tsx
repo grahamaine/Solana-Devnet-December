@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { signature } from "@solana/kit";
 import { CopyNumber } from "@/components/CopyNumber";
+import { MobileMoney } from "@/components/MobileMoney";
 import { MoveStatus } from "@/components/MoveStatus";
 import { NeedsAccount } from "@/components/SignIn";
 import { Card, Note, PageTitle, cls } from "@/components/ui";
@@ -57,7 +58,7 @@ function GetTestMoney() {
 }
 
 function TopUp() {
-  const { shop, balances, status, sponsor } = useData();
+  const { shop, balances, status, sponsor, mobileMoney } = useData();
   const [amount, setAmount] = useState("1");
   const [bought, setBought] = useState("");
   const move = useMove();
@@ -84,6 +85,7 @@ function TopUp() {
   return (
     <>
       {balances.usdc < MIN_SPONSORED_TOP_UP && !finished && !move.busy && <GetTestMoney />}
+      {mobileMoney && <MobileMoney shop={shop} />}
       <Card title="Choose an amount" right={<span className="text-sm text-[#aab7c0]">You have <strong className="text-white">{usd(balances.usdc, shop.usdcDecimals)}</strong></span>}>
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Amount">
           {PACKS.map((p) => (
