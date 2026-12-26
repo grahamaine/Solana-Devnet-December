@@ -9,7 +9,7 @@ import { spendInstruction } from "@/lib/chain";
 import { SPLIT_PRICE } from "@/lib/config";
 import { FriendlyError, toProblem } from "@/lib/errors";
 import { formatUnits, parseUnits } from "@/lib/format";
-import { type SplitRequest, type SplitResult, normalizeSplit, splitFingerprint } from "@/lib/split";
+import { type SplitRequest, type SplitResult, namesFrom, normalizeSplit, splitFingerprint } from "@/lib/split";
 import { useData } from "@/state/data";
 import { useMove } from "@/state/useMove";
 
@@ -55,7 +55,8 @@ function Split() {
   useEffect(() => { try { const s = sessionStorage.getItem(KEY); if (s) setPaid(JSON.parse(s)); } catch {} }, []);
 
   const cents = parseUnits(total, 2);
-  const request = normalizeSplit({ totalCents: cents === null ? 0 : Number(cents), tipPercent: tip, people });
+  const names = namesFrom(people);
+  const request = normalizeSplit({ totalCents: cents === null ? 0 : Number(cents), tipPercent: tip, people: names });
   const missing = "problem" in request ? request.problem : null;
 
   /** Collects the result for a payment. Safe to repeat: it never charges again. */
@@ -114,11 +115,12 @@ function Split() {
         <legend className="mb-1.5 text-sm text-[#d5dde2]">Who&apos;s sharing?</legend>
         {people.map((p, i) => (
           <div key={i} className="flex gap-2">
-            <input aria-label={`Person ${i + 1}`} placeholder={i === 0 ? "Your name" : `Person ${i + 1}`} maxLength={30} className={`${cls.input} flex-1`} value={p} onChange={(e) => setPeople((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
+            <input aria-label={`Person ${i + 1}`} placeholder={i === 0 ? "Your name" : `Person ${i + 1}`} maxLength={300} className={`${cls.input} flex-1`} value={p} onChange={(e) => setPeople((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
             {people.length > 2 && <button type="button" aria-label={`Remove person ${i + 1}`} className={cls.secondary} onClick={() => setPeople((l) => l.filter((_, j) => j !== i))}>Remove</button>}
           </div>
         ))}
         {people.length < 20 && <button type="button" className={`${cls.link} self-start py-1`} onClick={() => setPeople((l) => [...l, ""])}>+ Add a person</button>}
+        {names.length > 1 && <p className="text-sm text-[#aab7c0]">Splitting between {names.length} people: {names.join(", ")}</p>}
       </fieldset>
       {noCredits ? (
         <><Note tone="plain">You need 1 credit for this.</Note><Link href="/top-up" className={cls.primary}>Top up your balance</Link></>

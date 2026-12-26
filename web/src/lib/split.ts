@@ -2,6 +2,9 @@
 export type SplitRequest = { totalCents: number; tipPercent: number; people: string[] };
 export type SplitResult = { totalCents: number; tipCents: number; shares: { name: string; cents: number }[] };
 
+/** "Amina, Ben" typed into one box means two people, not one person with a long name. */
+export const namesFrom = (boxes: string[]) => boxes.flatMap((b) => b.split(",")).map((n) => n.trim()).filter(Boolean);
+
 /** Cleans and checks user input. Runs in the browser before paying and again on the server. */
 export function normalizeSplit(input: unknown): SplitRequest | { problem: string } {
   const r = (input ?? {}) as Partial<SplitRequest>;
