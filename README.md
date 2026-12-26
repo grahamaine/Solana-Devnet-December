@@ -12,6 +12,7 @@ It sells one thing: a bill split fairly, to the cent. People pay **1 credit** (1
 - **No SOL needed:** the server pays fees and deposits, and only for our own program. See [`docs/FEE_SPONSOR.md`](docs/FEE_SPONSOR.md).
 - **Pay per request:** an [x402](https://docs.x402.org) paywall any script can pay. See [`docs/X402.md`](docs/X402.md).
 - **Mobile money (test):** top up in Uganda shillings, or send to a phone in Rwanda or Uganda, through MTN's test system. See [`docs/MOBILE_MONEY.md`](docs/MOBILE_MONEY.md).
+- **Supplier bills:** bills in shillings sent as a WhatsApp link, checked against your approved suppliers, and never paid twice. See [`docs/BILLS.md`](docs/BILLS.md).
 - **Go live:** [`docs/GO_LIVE.md`](docs/GO_LIVE.md). **User test sheet:** [`docs/USER_TEST.md`](docs/USER_TEST.md). **Progress:** [`PIPELINE-PROJECT.md`](PIPELINE-PROJECT.md).
 
 ## Not in this version
@@ -53,7 +54,7 @@ anchor build
 anchor test --provider.cluster localnet   # full test suite on a local validator
 ```
 
-GitHub runs the program tests, the sponsor attacks, the x402 payments and the mobile money features on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
+GitHub runs the program tests, the sponsor attacks, the x402 payments and the mobile money features and the supplier bills on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
 
 Devnet needs a different build (SBPF v3), so deploy with step 1 of [`docs/GO_LIVE.md`](docs/GO_LIVE.md), not `anchor deploy`. Then:
 

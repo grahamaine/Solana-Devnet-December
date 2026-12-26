@@ -9,7 +9,8 @@ export type SendOrder = {
   /** SHA-256 of the exact payment we built, and the block after which it can no longer go through. */
   payment: string; expires: string;
 };
-type Orders = { "top-up": TopUpOrder; send: SendOrder };
+export type BillOrder = { user: Address; payment: string };
+type Orders = { "top-up": TopUpOrder; send: SendOrder; bill: BillOrder };
 
 const sign = (kind: string, text: string) =>
   createHmac("sha256", process.env.SPONSOR_SECRET_KEY!).update(`mobile-money-v1:${kind}:${text}`).digest();
