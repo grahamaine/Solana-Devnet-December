@@ -8,7 +8,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "generate": "node scripts/generate-clients.mjs",
-    "attack": "tsx scripts/attack-sponsor.ts"
+    "attack": "tsx scripts/attack-sponsor.ts",
+    "buyer": "tsx scripts/buyer.ts",
+    "test:x402": "tsx scripts/test-x402.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -24,6 +26,10 @@
     "@solana/react": "^8.7.0",
     "@wallet-standard/react": "^1.0.3",
     "@wallet-standard/ui": "^1.0.3",
+    "@x402/core": "^2.35.0",
+    "@x402/fetch": "^2.35.0",
+    "@x402/next": "^2.35.0",
+    "@x402/svm": "^2.35.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

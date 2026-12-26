@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AGAVE_VERSION: v2.3.13 # local validator: 3.1 fails to create the credit mint
+  ANCHOR_VERSION: 0.32.1
+  PLATFORM_TOOLS: v1.52
+
+jobs:
+  test:
+    name: Programs and website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cache/solana
+            target
+          key: programs-${{ env.AGAVE_VERSION }}-${{ env.PLATFORM_TOOLS }}-${{ hashFiles('Cargo.lock', 'programs/**') }}
+          restore-keys: programs-${{ env.AGAVE_VERSION }}-${{ env.PLATFORM_TOOLS }}-
+
+      - name: Install Solana and Anchor
+        run: |
+          mkdir -p ~/bin
+          curl -sSfL "https://github.com/anza-xyz/agave/releases/download/$AGAVE_VERSION/solana-release-x86_64-unknown-linux-gnu.tar.bz2" | tar xj -C ~/bin
+          curl -sSfL -o ~/bin/anchor "https://github.com/solana-foundation/anchor/releases/download/v$ANCHOR_VERSION/anchor-$ANCHOR_VERSION-x86_64-unknown-linux-gnu"
+          chmod +x ~/bin/anchor
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          echo "$HOME/bin/solana-release/bin" >> "$GITHUB_PATH"
+
+      - name: Install packages
+        run: |
+          npm ci
+          npm ci --prefix web
+
+      - name: Website types
+        run: npm run typecheck --prefix web
+
+      - name: Rust unit tests
+        run: cargo test --lib -p credits
+
+      - name: Build the programs
+        run: |
+          cargo-build-sbf --tools-version "$PLATFORM_TOOLS"
+          mkdir -p target/idl target/types
+          for p in credits pay_receivers; do
+            anchor idl build -p "$p" -o "target/idl/$p.json" -t "target/types/$p.ts"
+          done
+
+      - name: Website uses the current program interface
+        run: |
+          for p in credits pay_receivers; do
+            diff <(jq -S . "target/idl/$p.json") <(jq -S . "web/src/idl/$p.json")
+          done
+
+      - name: Program tests, including attacks
+        run: scripts/test-localnet.sh programs
+
+      - name: Website tests, sponsor attacks and x402 payments
+        run: scripts/test-localnet.sh web
