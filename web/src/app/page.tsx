@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActivityList } from "@/components/ActivityList";
 import { InstallApp } from "@/components/InstallApp";
 import { SignIn } from "@/components/SignIn";
-import { Card, Note, TestBadge, cls } from "@/components/ui";
+import { Card, Note, cls } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { formatUnits, usd } from "@/lib/format";
 import { savingsOpen } from "@/lib/savings";
@@ -70,25 +70,10 @@ function Home() {
           <Link href="/groups" className={cls.outline}>Savings groups</Link>
         </Card>
       )}
-      {sendToPhone && (
-        <Card title="Send money to a phone" right={<TestBadge />}>
-          <p className="text-sm text-[#aab7c0]">To mobile money in Rwanda or Uganda. They don&apos;t need an account here.</p>
-          <Link href="/send" className={cls.outline}>Send money</Link>
-        </Card>
-      )}
-      <Card title="Supplier bills">
-        <p className="text-sm text-[#aab7c0]">Check who a bill really comes from before you pay it, or ask a customer to pay you.</p>
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/bills" className={cls.outline}>Pay a bill</Link>
-          <Link href="/bills/request" className={cls.outline}>Ask for payment</Link>
-        </div>
+      <Card title="Pay people">
+        <p className="text-sm text-[#aab7c0]">{sendToPhone ? "Your workers, a phone or a supplier." : "Check a supplier's bill and pay it."}</p>
+        <Link href="/pay" className={cls.outline}>Ways to pay</Link>
       </Card>
-      {sendToPhone && (
-        <Card title="Pay your workers" right={<TestBadge />}>
-          <p className="text-sm text-[#aab7c0]">One list, one approval, everyone paid. In shillings, to MTN phones or accounts here.</p>
-          <Link href="/pay-workers" className={cls.outline}>Pay a list</Link>
-        </Card>
-      )}
       <Card title="Collect money together">
         <p className="text-sm text-[#aab7c0]">One link for school fees, a wedding or a funeral. People can give without an account.</p>
         <Link href="/collect" className={cls.outline}>Start a collection</Link>

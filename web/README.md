@@ -7,6 +7,7 @@ A beginner signs in with an email or a wallet, tops up, and splits a bill, witho
 | `/` | Two doors in (email, wallet), then balance and the next step |
 | `/top-up` | Free test money, then USDC → credits in one transaction |
 | `/split` | The paid feature: one credit splits one bill, verified on the server |
+| `/pay` | The Pay tab: every way to pay someone |
 | `/pay-workers` | One list of phones and accounts, in shillings, paid with one approval, see [`../docs/PAY_WORKERS.md`](../docs/PAY_WORKERS.md) |
 | `/history`, `/help`, `/account` | Receipts, plain answers, account number and key export |
 | `/api/x402/split` | The same feature for scripts and AI agents: pay per request, see [`../docs/X402.md`](../docs/X402.md) |
