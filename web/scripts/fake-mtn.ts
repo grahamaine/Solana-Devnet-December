@@ -20,7 +20,7 @@ export function startMtn() {
     const h = req.headers;
     if (!key || h["ocp-apim-subscription-key"] !== key) return reply(401);
     if (rest[0] === "token")
-      return h.authorization === `Basic ${Buffer.from(login).toString("base64")}` ? reply(200, { access_token: product }) : reply(401);
+      return h.authorization === `Basic ${Buffer.from(login).toString("base64")}` ? reply(200, { access_token: product, expires_in: 3600 }) : reply(401);
     if (h.authorization !== `Bearer ${product}` || h["x-target-environment"] !== "sandbox") return reply(401);
     if (rest[1] !== (product === "collection" ? "requesttopay" : "transfer")) return reply(404);
     if (req.method === "POST") {

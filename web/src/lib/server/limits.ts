@@ -15,7 +15,7 @@ export async function countSince(account: Address, seconds: number, limit: numbe
 
 const inFlight = new Set<string>();
 /** Checks the daily and per-user caps, and allows one request per user at a time on this instance. */
-export async function withLimits<T>(sponsor: Address, user: Address, userAccount: Address, fn: () => Promise<T>): Promise<T> {
+export async function withLimits<T>(sponsor: Address, user: string, userAccount: Address, fn: () => Promise<T>): Promise<T> {
   if (inFlight.has(user)) throw new FriendlyError({ message: "One moment, your last request is still going through." });
   inFlight.add(user);
   try {

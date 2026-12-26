@@ -23,10 +23,16 @@ const call = (p: Product, path: string, init: RequestInit & { headers: Record<st
 // Never log the body or the keys.
 const refused = (p: Product, what: string, res: Response) => new Error(`MTN ${p.path} ${what} answered ${res.status}`);
 
+const tokens = new Map<string, { value: string; until: number }>();
 async function authorized(p: Product) {
+  const headers = (token: string) => ({ Authorization: `Bearer ${token}`, "X-Target-Environment": "sandbox" });
+  const kept = tokens.get(p.path); // a list of people means many calls, and one token lasts an hour
+  if (kept && kept.until > Date.now()) return headers(kept.value);
   const res = await call(p, "/token/", { method: "POST", headers: { Authorization: `Basic ${Buffer.from(`${p.user}:${p.secret}`).toString("base64")}` } });
   if (!res.ok) throw refused(p, "token", res);
-  return { Authorization: `Bearer ${(await res.json()).access_token}`, "X-Target-Environment": "sandbox" };
+  const { access_token, expires_in } = await res.json();
+  tokens.set(p.path, { value: access_token, until: Date.now() + (Number(expires_in) || 0) * 1000 - 300_000 });
+  return headers(access_token);
 }
 
 const post = async (p: Product, path: string, ref: string, body: object) =>
@@ -54,9 +60,9 @@ async function status(p: Product, path: string, amount: number): Promise<MoneySt
 const phoneNumber = (partyId: string) => ({ partyIdType: "MSISDN", partyId });
 
 /** Asks a phone for money. `ref` is a UUID we choose. */
-export async function requestPayment(ref: string, phone: string, amount: number) {
+export async function requestPayment(ref: string, phone: string, amount: number, what = "SolanaSpender top-up") {
   const res = await post(COLLECTIONS, "/v1_0/requesttopay", ref, {
-    amount: String(amount), payer: phoneNumber(phone), payerMessage: "SolanaSpender top-up", payeeNote: "SolanaSpender top-up",
+    amount: String(amount), payer: phoneNumber(phone), payerMessage: what, payeeNote: what,
   });
   if (!res.ok) throw refused(COLLECTIONS, "request", res);
 }

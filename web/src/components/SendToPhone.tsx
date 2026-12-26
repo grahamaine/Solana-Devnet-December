@@ -1,9 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getBase64EncodedWireTransaction, getTransactionDecoder } from "@solana/kit";
 import type { Shop } from "@/lib/chain";
-import { deviceStore, pause, post } from "@/lib/client";
+import { deviceStore, pause, post, signBuilt } from "@/lib/client";
 import { explorerTx } from "@/lib/config";
 import { type Problem, toProblem } from "@/lib/errors";
 import { usd } from "@/lib/format";
@@ -74,11 +73,10 @@ export function SendToPhone({ shop, usdc }: { shop: Shop; usdc: bigint }) {
     let next: Pending | null = null;
     try {
       const { transaction, order } = await post("/api/send", { address: user, phone: to, country, dollars });
-      const bytes = Uint8Array.from(atob(transaction), (c) => c.charCodeAt(0));
-      const [signed] = await session!.signer.modifyAndSignTransactions([getTransactionDecoder().decode(bytes) as any]);
+      const signed = await signBuilt(session!.signer, transaction);
       next = { order, what: `${local(arrives(dollars, country), country)} to +${to}` };
       store.write(key, next); // before it leaves, so it can't be lost
-      await post("/api/send/pay", { order, transaction: getBase64EncodedWireTransaction(signed) });
+      await post("/api/send/pay", { order, transaction: signed });
       setStep({ at: "waiting", pending: next });
     } catch (e) {
       const problem = toProblem(e);

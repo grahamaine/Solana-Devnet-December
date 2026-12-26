@@ -28,7 +28,7 @@ Everything runs on **Solana devnet with test money**. Built for the Encode Club 
 | Bill split bought by a script over x402 | 0.01 USDC | x402 facilitator | [3J58xhAn…](https://explorer.solana.com/tx/3J58xhAnC2LLLp26VvXyJnsC8PdnMy8eFPgayvnokALVWN9zx2q5UTjV6bYGhVaxWdDqZDcZ7uGrwAJ9LDmX19Y7?cluster=devnet) |
 | Mobile money top-up, after signing in by email | UGX 10,000 → $2.31 | sponsor | MTN's **test system**, 26 Dec 2026; no transaction link kept |
 
-Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda.
+Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda, and paying a list of workers.
 
 **What is on devnet**
 
@@ -77,6 +77,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 
 | Feature | Where | More |
 |---|---|---|
+| Install it as an app on a phone or computer | `/` and `/help` | [Web app](web/README.md) |
 | Sign in with an email or an existing wallet | `/` | [Go live, step 3](docs/GO_LIVE.md#3-turn-on-email-sign-in) |
 | Top up: USDC becomes credits | `/top-up` | [How the money works](#how-the-money-works) |
 | Split a bill, with a tip, between up to 20 people | `/split` | costs 1 credit |
@@ -84,6 +85,9 @@ The server never takes the browser's word for a payment. It reads it from the ch
 | Top up in Uganda shillings (test) | `/top-up` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md) |
 | Send to a phone in Rwanda or Uganda (test; appears once its MTN keys are set) | `/send` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md#sending-to-a-phone) |
 | Save with a group: a cash round with no treasurer (appears once its program is on devnet) | `/groups` | [SAVINGS_GROUPS.md](docs/SAVINGS_GROUPS.md) |
+| Pay a supplier's bill in shillings, shared as a WhatsApp link, once you approve it (test; not yet tried on devnet) | `/bills` | [BILLS.md](docs/BILLS.md) |
+| Pay a list of workers in shillings, on MTN phones or accounts, with one approval (test) | `/pay-workers` | [PAY_WORKERS.md](docs/PAY_WORKERS.md) |
+| Collect money for school fees, a wedding or a funeral with one WhatsApp link; people give without an account (test; not yet tried on devnet) | `/collect` | [COLLECTIONS.md](docs/COLLECTIONS.md) |
 | See every payment and its public receipt | `/history` | |
 | Pay up to 10 receivers in SOL at once | `/advanced` | [pay_receivers](#pay_receivers-a-spender-pays-receivers) |
 
@@ -118,7 +122,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 
 **Still trusted today:** the admin wallet can upgrade the program, change the price, pause sales and withdraw the treasury. The plan to reduce that is in [MINT_AUTHORITY.md](docs/MINT_AUTHORITY.md#what-is-still-trusted-be-honest-about-it).
 
-22 program tests, plus attacks on the sponsor, x402 and mobile money, run on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
+22 program tests, plus attacks on the sponsor, x402, mobile money, supplier bills, paying workers and collections, run on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
 
 ## Program
 
@@ -194,7 +198,7 @@ programs/savings_group/  the savings group program (docs/SAVINGS_GROUPS.md)
 - Holding or exchanging real shillings. Mobile money top-ups and sending to a phone run on MTN's test system only.
 - Trading, swaps, lending or NFTs.
 - Sending credits between people. They can only be bought and used.
-- A phone app. The website works in a phone browser.
+- App store builds. People install the website itself, from the browser: "Get the app" on the home page.
 
 ## All documents
 
@@ -207,6 +211,9 @@ programs/savings_group/  the savings group program (docs/SAVINGS_GROUPS.md)
 | [docs/X402.md](docs/X402.md) | Pay per request from a script or an AI agent |
 | [docs/MOBILE_MONEY.md](docs/MOBILE_MONEY.md) | Try mobile money on MTN's test system |
 | [docs/SAVINGS_GROUPS.md](docs/SAVINGS_GROUPS.md) | See the savings group rules and limits |
+| [docs/BILLS.md](docs/BILLS.md) | See how supplier bills are checked and paid once |
+| [docs/PAY_WORKERS.md](docs/PAY_WORKERS.md) | How paying a list works, and what stops a wrong or double payment |
+| [docs/COLLECTIONS.md](docs/COLLECTIONS.md) | See how collection links work, and who sees what |
 | [docs/USER_TEST.md](docs/USER_TEST.md) | Run a user test |
 | [CRITERIA.md](CRITERIA.md) · [PIPELINE-PROJECT.md](PIPELINE-PROJECT.md) | Follow progress against the bootcamp |
 

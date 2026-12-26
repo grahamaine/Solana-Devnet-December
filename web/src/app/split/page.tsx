@@ -6,16 +6,17 @@ import { MoveStatus } from "@/components/MoveStatus";
 import { NeedsAccount } from "@/components/SignIn";
 import { Card, Note, PageTitle, cls } from "@/components/ui";
 import { spendInstruction } from "@/lib/chain";
+import { deviceStore } from "@/lib/client";
 import { SPLIT_PRICE } from "@/lib/config";
 import { FriendlyError, toProblem } from "@/lib/errors";
 import { formatUnits, parseUnits } from "@/lib/format";
 import { type SplitRequest, type SplitResult, namesFrom, normalizeSplit, splitFingerprint } from "@/lib/split";
 import { useData } from "@/state/data";
+import { useSession } from "@/state/session";
 import { useMove } from "@/state/useMove";
 
 type Paid = { signature: Signature; request: SplitRequest };
-const KEY = "paid-split"; // so a reload never loses something already paid for
-const save = (p: Paid | null) => { try { if (p) sessionStorage.setItem(KEY, JSON.stringify(p)); else sessionStorage.removeItem(KEY); } catch {} };
+const store = deviceStore<Paid>(); // so a reload, or closing the app, never loses something already paid for
 const money = (cents: number) => (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function Result({ result, onAgain }: { result: SplitResult; onAgain: () => void }) {
@@ -51,8 +52,11 @@ function Split() {
   const [fetching, setFetching] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const move = useMove();
+  const { session } = useSession();
+  const key = `paid-split:${session?.address}`; // each account on this device sees only its own
+  const save = (p: Paid | null) => store.write(key, p);
 
-  useEffect(() => { try { const s = sessionStorage.getItem(KEY); if (s) setPaid(JSON.parse(s)); } catch {} }, []);
+  useEffect(() => setPaid(store.read(key)), [key]);
 
   const cents = parseUnits(total, 2);
   const names = namesFrom(people);

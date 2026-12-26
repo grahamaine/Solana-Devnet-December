@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/playfair-display/wght-italic.css";
+import { InstallListener, OfflinePage } from "@/components/InstallApp";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 
@@ -15,12 +16,18 @@ export const metadata: Metadata = {
   description,
   openGraph: { title, description, siteName: "SolanaSpender", type: "website" },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "SolanaSpender", statusBarStyle: "black" },
 };
+
+// "cover" lets the bottom menu clear the bar at the foot of an iPhone screen.
+export const viewport: Viewport = { themeColor: "#02020c", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
+        <InstallListener />
+        <OfflinePage />
         <Shell>{children}</Shell>
       </body>
     </html>
