@@ -8,6 +8,8 @@ import { PRIVY_APP_ID } from "@/lib/config";
 import { formatUnits, usd } from "@/lib/format";
 import { useData } from "@/state/data";
 import { useSession } from "@/state/session";
+import { useEffect, useState } from "react";
+import { savingsOpen } from "@/lib/savings";
 import { useText } from "@/i18n/client";
 
 function Welcome() {
@@ -36,7 +38,9 @@ function Welcome() {
 
 function Home() {
   const { t, rich } = useText();
-  const { shop, balances, status, sendToPhone } = useData();
+  const { rpc, shop, balances, status, sendToPhone } = useData();
+  const [groupsOpen, setGroupsOpen] = useState(false); // hidden until the program is on the network
+  useEffect(() => { if (rpc) savingsOpen(rpc).then(setGroupsOpen).catch(console.warn); }, [rpc]);
   const credits = balances?.credits ?? 0n;
   return (
     <div className="flex flex-col gap-5">
@@ -86,6 +90,12 @@ function Home() {
         <p className="text-sm text-[#aab7c0]">{t("One link for school fees, a wedding or a funeral. People can give without an account.")}</p>
         <Link href="/collect" className={cls.outline}>{t("Start a collection")}</Link>
       </Card>
+      {groupsOpen && (
+        <Card title={t("Save with a group")}>
+          <p className="text-sm text-[#aab7c0]">{t("A cash round where nobody has to hold the cash. Each round the pot goes to one member.")}</p>
+          <Link href="/groups" className={cls.outline}>{t("Savings groups")}</Link>
+        </Card>
+      )}
       <Card title={t("Recent")} right={<Link href="/history" className={cls.link}>{t("See all")}</Link>}><ActivityList limit={3} /></Card>
       <InstallApp canHide />
     </div>

@@ -14,6 +14,7 @@ const files = readdirSync("src", { recursive: true, encoding: "utf8" }).map((f) 
 /** Every string in the code, and the ones that are certainly shown to people. Server messages have their values as {*}. */
 const all = new Set<string>();
 const shown = new Map<string, string>();
+const unfilled: string[] = [];
 const textOf = (n: ts.Node): string | null =>
   ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) ? n.text
   : ts.isTemplateExpression(n) ? n.head.text + n.templateSpans.map((s) => `{*}${s.literal.text}`).join("") : null;
@@ -27,7 +28,14 @@ for (const file of files) {
   (function walk(n: ts.Node) {
     const s = textOf(n);
     if (s) all.add(s);
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ["t", "rich"].includes(n.expression.text) && n.arguments[0]) show(n.arguments[0]);
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ["t", "rich"].includes(n.expression.text) && n.arguments[0]) {
+      show(n.arguments[0]);
+      // Every {name} in the sentence must be given a value, or people would see the braces.
+      const values = n.arguments[n.arguments.length - 1];
+      const given = values && ts.isObjectLiteralExpression(values) ? values.properties.map((p) => p.name?.getText()) : [];
+      const says = ts.isStringLiteral(n.arguments[0]) ? n.arguments[0].text : "";
+      for (const [, name] of says.matchAll(/\{(\w+)\}/g)) if (!given.includes(name)) unfilled.push(`${file}: "${says}" is never given {${name}}`);
+    }
     if (ts.isPropertyAssignment(n) && ["message", "problem"].includes(n.name.getText()) && !file.includes("x402")) show(n.initializer);
     ts.forEachChild(n, walk);
   })(sf);
@@ -38,6 +46,7 @@ const marks = (s: string) => [...s.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0
 
 let bad = 0;
 const fail = (m: string) => { bad++; console.error(`✗ ${m}`); };
+unfilled.forEach(fail);
 const known = new Set([...all].map(bare));
 for (const [name, pack] of Object.entries({ Luganda: lg, Swahili: sw })) {
   const have = new Set(Object.keys(pack).map(bare));

@@ -61,19 +61,19 @@ jobs:
         run: npm run test:languages --prefix web
 
       - name: Rust unit tests
-        run: cargo test --lib -p credits
+        run: cargo test --lib -p credits -p savings_group
 
       - name: Build the programs
         run: |
           cargo-build-sbf --tools-version "$PLATFORM_TOOLS"
           mkdir -p target/idl target/types
-          for p in credits pay_receivers; do
+          for p in credits pay_receivers savings_group; do
             anchor idl build -p "$p" -o "target/idl/$p.json" -t "target/types/$p.ts"
           done
 
       - name: Website uses the current program interface
         run: |
-          for p in credits pay_receivers; do
+          for p in credits pay_receivers savings_group; do
             diff <(jq -S . "target/idl/$p.json") <(jq -S . "web/src/idl/$p.json")
           done
 

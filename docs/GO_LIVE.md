@@ -38,6 +38,12 @@ To check it, get devnet USDC from https://faucet.circle.com, then run `yarn buy 
 
 Leave `pay_receivers` alone, it is already live.
 
+### Savings groups
+
+`bash scripts/deploy-savings.sh` builds and deploys the savings group program from your wallet and prints its
+address. It needs about 2.1 devnet SOL at most. Put the address in `declare_id!` and `Anchor.toml`, rebuild the
+IDL, run `npm run generate` in `web/`, and the website shows the feature by itself. There is nothing to initialize.
+
 ## 2. Make the sponsor wallet
 
 It pays users' fees. Use a new wallet, never your own: its key lives on a server.
