@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ActivityList } from "@/components/ActivityList";
 import { SignIn } from "@/components/SignIn";
-import { Card, Note, cls } from "@/components/ui";
+import { Card, Note, TestBadge, cls } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { formatUnits, usd } from "@/lib/format";
 import { useData } from "@/state/data";
@@ -31,7 +31,7 @@ function Welcome() {
 }
 
 function Home() {
-  const { shop, balances, status } = useData();
+  const { shop, balances, status, sendToPhone } = useData();
   const credits = balances?.credits ?? 0n;
   return (
     <div className="flex flex-col gap-5">
@@ -58,6 +58,12 @@ function Home() {
           <Link href="/top-up" className={cls.primary}>Top up your balance</Link>
         </Card>
       ))}
+      {sendToPhone && (
+        <Card title="Send money to a phone" right={<TestBadge />}>
+          <p className="text-sm text-[#aab7c0]">To mobile money in Rwanda or Uganda. They don&apos;t need an account here.</p>
+          <Link href="/send" className={cls.outline}>Send money</Link>
+        </Card>
+      )}
       <Card title="Recent" right={<Link href="/history" className={cls.link}>See all</Link>}><ActivityList limit={3} /></Card>
     </div>
   );

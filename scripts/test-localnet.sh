@@ -37,6 +37,7 @@ case "${1:-}" in
     wait_for http://localhost:3000/api/config 60 || { cat "$WORK/web.log"; exit 1; }
     npm run attack || { cat "$WORK/web.log"; exit 1; }
     npm run test:x402 || { cat "$WORK/web.log"; exit 1; }
-    npm run test:mobile-money || { cat "$WORK/web.log"; exit 1; } ;;
+    npm run test:mobile-money || { cat "$WORK/web.log"; exit 1; }
+    npm run test:send || { cat "$WORK/web.log"; exit 1; } ;;
   *) echo "Usage: $0 programs | web" >&2; exit 2 ;;
 esac

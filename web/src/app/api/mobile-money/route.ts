@@ -5,8 +5,8 @@ import { MAINNET_USDC } from "@/lib/config";
 import { MAX_UGX, MIN_UGX, normalizePhone, ugx, ugxToUsdc, validUgx } from "@/lib/mobile-money";
 import { getSponsor, serverRpc } from "@/lib/server/env";
 import { withLimits } from "@/lib/server/limits";
-import { MTN_ON, requestPayment } from "@/lib/server/mtn";
-import { type Order, sealOrder } from "@/lib/server/orders";
+import { COLLECTIONS_ON, requestPayment } from "@/lib/server/mtn";
+import { type TopUpOrder, sealOrder } from "@/lib/server/orders";
 import { reachedDailyLimit } from "@/lib/server/payout";
 import { failed, problem, readJson } from "@/lib/server/respond";
 
@@ -16,7 +16,7 @@ export const maxDuration = 30;
 /** Asks a phone to pay in shillings. The answer is a sealed order to check with /api/mobile-money/status. */
 export async function POST(req: Request) {
   const sponsor = await getSponsor();
-  if (!sponsor || !MTN_ON) return problem({ message: "Mobile money is switched off right now." }, 503);
+  if (!sponsor || !COLLECTIONS_ON) return problem({ message: "Mobile money is switched off right now." }, 503);
   const body = await readJson(req);
   const user = body?.address;
   if (typeof user !== "string" || !isAddress(user) || user === sponsor.address) return problem({ message: "Bad request" });
@@ -33,9 +33,9 @@ export async function POST(req: Request) {
       if (limited) return problem({ message: "That's all the mobile money top-ups for today. Please come back tomorrow." }, 429);
       if (pot.usdc < ugxToUsdc(amount, shop.usdcDecimals))
         return problem({ message: "The test money pot is empty, so nothing was charged. Please tell the app's owner." }, 503);
-      const order: Order = { ref: randomUUID(), user, ugx: amount };
+      const order: TopUpOrder = { ref: randomUUID(), user, ugx: amount };
       await requestPayment(order.ref, phone, amount);
-      return Response.json({ order: sealOrder(order) });
+      return Response.json({ order: sealOrder("top-up", order) });
     });
   } catch (e) {
     return failed(e);

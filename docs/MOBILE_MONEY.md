@@ -1,4 +1,6 @@
-# Mobile money top-ups (test)
+# Mobile money (test)
+
+Two features on MTN's test system: topping up in shillings, and [sending to a phone](#sending-to-a-phone).
 
 Someone in Uganda picks UGX 5,000 or 10,000, types a phone number and gets devnet USDC, which one more tap turns into
 credits. It uses MTN MoMo's **test system** with the same calls as the [Pamoja](https://github.com/grahamaine/Pamoja) dapp.
@@ -29,7 +31,8 @@ Pamoja's three values work here too if you still have them. Keep them out of cha
    credits program can create them.
 
 **Paid once.** The payout also creates a small on-chain account named after the order, in the same transaction. That account
-can't be created twice, so neither can the payout. There is no database.
+can't be created twice, so neither can the payout. It holds one byte of data, which only its creator can give it, so nobody
+can fake it by mentioning the address or sending SOL to it. There is no database.
 
 **Limits.** Two mobile money top-ups per account per day, inside the sponsor's existing limits. The dollars come from the same
 small pot as the free test money, and new accounts are free to make, so the pot is the real cap. Refuses mainnet USDC and any
@@ -41,11 +44,42 @@ euros, so 5,000 shillings goes to MTN as "5000 EUR".
 **Phone numbers** go to MTN and are not stored by us. MTN's test numbers always give the same answer: `56733123453` paid,
 `46733123450` failed, `46733123454` waiting.
 
+## Sending to a phone
+
+Someone pays $1 or $2 of test USDC, and a phone in Rwanda or Uganda is paid in francs or shillings. MTN runs no mobile money in
+Kenya or Tanzania, so those need another provider.
+
+MTN's **Disbursements** product has its own key. Subscribe to it on the same site, then:
+
+```bash
+cd web
+read -rs MTN_SUBSCRIPTION_KEY && export MTN_SUBSCRIPTION_KEY   # paste the Disbursements "Primary key" this time
+npm run mtn:setup -- payout
+```
+
+Add `MTN_PAYOUT_SUBSCRIPTION_KEY`, `MTN_PAYOUT_API_USER` and `MTN_PAYOUT_API_KEY` in Vercel and redeploy.
+
+1. `POST /api/send` checks the request and builds the payment: the user's dollars to the sponsor wallet, plus the order's marker.
+2. The user signs it. `POST /api/send/pay` adds the sponsor's signature only if it is byte for byte the payment we built.
+3. `POST /api/send/status` looks for the marker on-chain. Only then does it ask MTN to pay the phone, using the order's own
+   reference. MTN refuses the same reference twice, so asking again can't pay twice.
+4. If MTN says it failed, the dollars go back to the user, once, by the same marker rule.
+
+**Limits.** Five a day per account. The dollars land in the sponsor wallet, so sending refills the test pot.
+**Rate.** Fixed at 1,479 Rwandan francs to the dollar (Dec 2026).
+
+**If the page is closed** after paying, the order waits on that device and finishes on the next visit to `/send`. Nothing
+finishes it in the background, and clearing the browser's storage loses it. A real version needs a server job for this.
+
 ## Not real yet
 
-Collecting real shillings needs a registered business approved by MTN, a live rate, refunds, and legal advice.
+Moving real money needs a registered business approved by MTN, a live rate, a background job, and legal advice in each country.
 
 ## Tests
 
+The first top-up through MTN itself worked on the live site on 26 Dec 2026: UGX 10,000 became $2.31. Sending to a phone has not
+been run against MTN yet.
+
 `npm run test:mobile-money` uses a stand-in for MTN on your own machine. It pays, fails, claims twice, claims six times at
-once, edits an order, underpays, and tries to drain the pot. `scripts/test-localnet.sh web` sets it all up.
+once, edits an order, underpays, and tries to drain the pot. `npm run test:send` sends, refunds, and tries to fake a payment, reuse one, swap orders and
+change a signed payment. `scripts/test-localnet.sh web` sets it all up.

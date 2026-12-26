@@ -2,7 +2,7 @@ import { creditsAccount, loadShop } from "@/lib/chain";
 import { MAINNET_USDC } from "@/lib/config";
 import { getSponsor, serverRpc } from "@/lib/server/env";
 import { withLimits } from "@/lib/server/limits";
-import { MTN_ON, paymentStatus } from "@/lib/server/mtn";
+import { COLLECTIONS_ON, paymentStatus } from "@/lib/server/mtn";
 import { openOrder } from "@/lib/server/orders";
 import { findPayout, payOut, reachedDailyLimit } from "@/lib/server/payout";
 import { failed, problem, readJson } from "@/lib/server/respond";
@@ -13,8 +13,8 @@ export const maxDuration = 30;
 /** Asks MTN whether an order was paid and, the first time it was, sends the dollars. Safe to call again and again. */
 export async function POST(req: Request) {
   const sponsor = await getSponsor();
-  if (!sponsor || !MTN_ON) return problem({ message: "Mobile money is switched off right now." }, 503);
-  const order = openOrder((await readJson(req))?.order);
+  if (!sponsor || !COLLECTIONS_ON) return problem({ message: "Mobile money is switched off right now." }, 503);
+  const order = openOrder("top-up", (await readJson(req))?.order);
   if (!order) return problem({ message: "Bad request" });
   try {
     const shop = await loadShop(serverRpc);
