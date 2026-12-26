@@ -1,9 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getBase64EncodedWireTransaction, getTransactionDecoder } from "@solana/kit";
 import type { Shop } from "@/lib/chain";
-import { deviceStore, pause } from "@/lib/client";
+import { deviceStore, pause, signBuilt } from "@/lib/client";
 import { explorerTx } from "@/lib/config";
 import { FriendlyError, type Problem, toProblem } from "@/lib/errors";
 import { shortAddr, usd } from "@/lib/format";
@@ -97,10 +96,9 @@ function Lists({ shop, usdc, user }: { shop: Shop; usdc: bigint; user: string })
       const keep = () => { sent = run; saveRuns([run, ...latest.current.filter((r) => r.ref !== run.ref)]); }; // before it leaves, so it can't be lost
       if (built.already) keep();
       else {
-        const bytes = Uint8Array.from(atob(built.transaction), (c) => c.charCodeAt(0));
-        const [signed] = await session!.signer.modifyAndSignTransactions([getTransactionDecoder().decode(bytes) as any]);
+        const transaction = await signBuilt(session!.signer, built.transaction);
         keep();
-        await post("/api/pay-list/pay", { order: built.order, transaction: getBase64EncodedWireTransaction(signed) });
+        await post("/api/pay-list/pay", { order: built.order, transaction });
       }
       setOpen(run.ref);
       setStep("list");

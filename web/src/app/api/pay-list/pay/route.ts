@@ -5,7 +5,7 @@ import { DISBURSEMENTS_ON } from "@/lib/server/mtn";
 import { openOrder } from "@/lib/server/orders";
 import { PolicyError } from "@/lib/server/policy";
 import { failed, fromBase64, problem, readJson } from "@/lib/server/respond";
-import { submitPayment } from "@/lib/server/send-to-phone";
+import { submitUserPayment } from "@/lib/server/user-payment";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     const shop = await loadShop(serverRpc);
     if (!shop) return problem({ message: "The shop isn't open yet." }, 503);
     const signature = await withLimits(sponsor.address, order.user, await creditsAccount(order.user, shop.creditMint), () =>
-      submitPayment(sponsor, order, fromBase64(body.transaction)));
+      submitUserPayment(sponsor, order, fromBase64(body.transaction)));
     return Response.json({ signature });
   } catch (e) {
     if (e instanceof PolicyError) {

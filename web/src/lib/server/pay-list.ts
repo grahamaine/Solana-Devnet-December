@@ -7,7 +7,8 @@ import { countSince } from "./limits";
 import { payPhone, phonePayoutStatus } from "./mtn";
 import { type PayListOrder, stableRef } from "./orders";
 import { seeded } from "./payout";
-import { buildMarkedPayment, findRefund, refund } from "./send-to-phone";
+import { findRefund, refund } from "./send-to-phone";
+import { buildUserPayment } from "./user-payment";
 
 const MAX_PER_DAY = 5;
 const labelFor = (sponsor: Address, user: Address) => seeded(sponsor, `pl-${user.slice(0, 29)}`);
@@ -33,7 +34,8 @@ export async function buildListPayment(sponsor: Address, shop: Shop, order: Pick
   const phones = order.people.filter((p) => isPhone(p.to));
   const transfers = order.people.filter((p) => !isPhone(p.to)).map((p) => ({ to: p.to as Address, amount: cost(p.ugx, shop.usdcDecimals) }));
   if (phones.length) transfers.push({ to: sponsor, amount: phones.reduce((a, p) => a + cost(p.ugx, shop.usdcDecimals), 0n) });
-  return buildMarkedPayment(sponsor, shop, order, await labelFor(sponsor, order.user), transfers);
+  const [first, ...more] = transfers;
+  return buildUserPayment(sponsor, shop, { ...first, more, user: order.user, ref: order.ref, label: await labelFor(sponsor, order.user) });
 }
 
 /** Call only once the list's payment is on-chain. Pays this person's phone, or gives their share back if MTN can't. */
