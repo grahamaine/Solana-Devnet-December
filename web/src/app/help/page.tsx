@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallApp } from "@/components/InstallApp";
 import { Card, PageTitle } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 
@@ -15,7 +16,7 @@ const QA: [string, string][] = [
   ["Can I send money to a phone?", "You can try it with Rwanda and Uganda. It runs on MTN's test system, so nothing reaches the phone. If MTN can't deliver it, your money comes back by itself."],
   ["How do supplier bills work?", "A supplier sends you a bill as a link. We compare their account number with your approved suppliers and check that you haven't already paid it. Nothing is paid until you press Approve. Your bills and suppliers are kept on this device only."],
   ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
-  ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
+  ["I paid but didn't get my result", "Open Split a bill again on the same device, signed in to the same account. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
   ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],
 ];
 
@@ -33,6 +34,7 @@ export default function Page() {
           ))}
         </div>
       </Card>
+      <div id="install" className="scroll-mt-24"><InstallApp /></div>
       <Card title="Want the full story?">
         <p className="text-sm text-[#aab7c0]"><Link className="text-[#38c8ff] underline" href="/docs">How it works</Link> explains each step, with real test payments you can check.</p>
       </Card>
