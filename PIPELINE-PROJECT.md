@@ -9,7 +9,7 @@ Rules: one hackathon at a time · no stage skipped · submit on D-1 · criteria 
 
 **Dates.** Window counted from acceptance into the cohort on 4 Dec 2026 to D (44 days). Encode's checkpoints run every Sunday from 13 Dec to 17 Jan and are "a pace marker rather than a piece of work to submit" (Encode email, 11 Dec). Weeks 5 and 6 both open on 29 Dec.
 
-**Status on 24 Dec 2026: Stage 3 (core build, due 26 Dec).** Boxes are ticked only where the evidence link shows it. Notes in *italics* say why a box is still open.
+**Status on 25 Dec 2026: Stage 3 (core build, due 26 Dec).** Boxes are ticked only where the evidence link shows it. Notes in *italics* say why a box is still open.
 
 ## Stage 0. Go or no-go (day 1 to 2): due 5 Dec 2026
 - [ ] No other entry is active *(FLUX and Concordium both closed 11 Dec; arbitrum-openhouse-buildathon status not checked)*
@@ -24,19 +24,19 @@ Rules: one hackathon at a time · no stage skipped · submit on D-1 · criteria 
 - [ ] Out-of-scope list written
 
 ## Stage 2. Skeleton on the sponsor's network (by 25%): due 15 Dec 2026
-- [ ] Contract deployed on the sponsor's testnet (explorer link: ____) *(pay_receivers is reported live at [7AGWqJ…DNE1](https://explorer.solana.com/address/7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1?cluster=devnet), not checked from here; the credits program is not deployed to devnet yet)*
-- [x] Live URL opens (https://solana-devnet-december-spender.vercel.app, Vercel deployment of 82fd52f: success)
+- [x] Contract deployed on the sponsor's testnet (explorer link: [credits 6MtcqR…kXsW](https://explorer.solana.com/address/6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW?cluster=devnet)) *(addresses in [deployments/devnet.json](https://github.com/grahamaine/Solana-Devnet-December/blob/6ff9e23/deployments/devnet.json); the [live site](https://solana-devnet-december-spender.vercel.app/advanced) reads its config as initialized. pay_receivers is reported live at [7AGWqJ…DNE1](https://explorer.solana.com/address/7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1?cluster=devnet))*
+- [x] Live URL opens (https://solana-devnet-december-spender.vercel.app, Vercel deployment of 6ff9e23: success)
 - [ ] CI passes on main *(no GitHub Actions workflow; only the Vercel build runs)*
 - [x] Checkpoint 1 submitted with a full description: N/A, Encode checkpoints are pace markers with nothing to submit
 
 ## Stage 3. Core build (by 50%): due 26 Dec 2026
-- [ ] Hero flow passes on testnet from a script, no mocks *(scripts exist: `yarn create-mint`, `init-config`, `buy`, `verify`; they need the credits program on devnet first)*
+- [ ] Hero flow passes on testnet from a script, no mocks *(scripts exist: `yarn create-mint`, `init-config`, `buy`, `verify`; the first three have been run on devnet, see the [first devnet purchase](https://explorer.solana.com/tx/242DKEZFQm66oMUmhKF7wPxGjyH12bMgzyLK9U1kcvxFEeScgkc861ZC84e9qZxv2StWivufDgo2BWYWYSAJM9dm?cluster=devnet); `yarn verify` and a bill split still need a run there)*
 - [x] Sponsor's headline feature is the heart of the product ([buy_credits](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/buy_credits.rs), [docs/MINT_AUTHORITY.md](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/docs/MINT_AUTHORITY.md))
 - [ ] Contract tests pass in CI, including failure paths *(failure-path tests exist in [tests/credits.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/credits.ts) and [tests/pay_receivers.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/pay_receivers.ts); no CI runs them)*
 - [x] Mid-checkpoint submitted; all feedback answered within 48 hours: N/A, no feedback round in the bootcamp
 
 ## Stage 4. Harden and test with users (by 75%): due 6 Jan 2027
-- [ ] Demo works with my PC switched off (no localhost, no tunnels) *(site is on Vercel, but top-up and bill split fail until the credits program is on devnet)*
+- [ ] Demo works with my PC switched off (no localhost, no tunnels) *(site is on Vercel, and the credits program is on devnet, and a [sponsored top-up](https://explorer.solana.com/tx/5G2yt69R37J8W2frgnms26AB1Zzv4wQ83kWxYGbLv4Mg5qEoXnGarjSJbSLgaWoKianEruBywSmEDPyBz9qvkSTM?cluster=devnet) went through on 25 Dec. A bill split has not been tried there yet)*
 - [ ] Judge path and seeded judge account in README
 - [ ] Failure cases handled (failed payment, wrong network, empty wallet) *(code paths in web/src/state/useMove.ts and web/src/lib/errors.ts, not yet tried on the live site)*
 - [ ] Secret scan clean; admin functions access-controlled *(admin half done: `has_one = admin` in [admin.rs](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/admin.rs). Open: GitGuardian flagged 2 high-entropy secrets in commit 82fd52f on 22 Dec)*
