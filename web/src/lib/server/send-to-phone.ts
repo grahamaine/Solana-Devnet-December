@@ -26,37 +26,43 @@ export const sentTooOften = async (sponsor: Address, user: Address) =>
   (await countSince(await labelFor(sponsor, user), 86_400, MAX_PER_DAY)) >= MAX_PER_DAY;
 
 /**
- * The payment, built here so the user can only sign exactly this: their dollars to the sponsor, and a marker
+ * A payment, built here so the user can only sign exactly this: their dollars to the people we name, and a marker
  * named after the order. Not signed by us yet.
  */
-export async function buildPayment(sponsorAddress: Address, shop: Shop, order: Pick<SendOrder, "ref" | "user" | "dollars">) {
+export async function buildMarkedPayment(
+  sponsorAddress: Address, shop: Shop, order: Pick<SendOrder, "ref" | "user">, label: Address, transfers: { to: Address; amount: bigint }[]
+) {
   const [sponsor, user] = [createNoopSigner(sponsorAddress), createNoopSigner(order.user)];
-  const [marker, label, source, destination, rent, { value: blockhash }] = await Promise.all([
-    markerFor(sponsorAddress, order.ref), labelFor(sponsorAddress, order.user),
-    usdcAccount(order.user, shop.usdcMint), usdcAccount(sponsorAddress, shop.usdcMint),
+  const [marker, source, destinations, rent, { value: blockhash }] = await Promise.all([
+    markerFor(sponsorAddress, order.ref), usdcAccount(order.user, shop.usdcMint),
+    Promise.all(transfers.map((t) => usdcAccount(t.to, shop.usdcMint))),
     serverRpc.getMinimumBalanceForRentExemption(MARKER_SIZE).send(),
     serverRpc.getLatestBlockhash({ commitment: "confirmed" }).send(),
   ]);
-  const transfer = getTransferCheckedInstruction({
-    source, mint: shop.usdcMint, destination, authority: user, amount: sendUnits(order.dollars, shop), decimals: shop.usdcDecimals,
-  });
+  const [first, ...rest] = transfers.map((t, i) => getTransferCheckedInstruction({
+    source, mint: shop.usdcMint, destination: destinations[i], authority: user, amount: t.amount, decimals: shop.usdcDecimals,
+  }));
   const tx = compileTransaction(pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(sponsor, m),
     (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
     (m) => appendTransactionMessageInstructions([
       // Already here so that wallets don't add their own and change what we built.
-      getSetComputeUnitLimitInstruction({ units: 60_000 }),
+      getSetComputeUnitLimitInstruction({ units: 50_000 + 10_000 * transfers.length }),
       getSetComputeUnitPriceInstruction({ microLamports: 1_000n }),
       leaveMarker(sponsor, marker, order.ref, rent),
-      { ...transfer, accounts: [...transfer.accounts, { address: label, role: AccountRole.READONLY }] },
+      { ...first, accounts: [...first.accounts, { address: label, role: AccountRole.READONLY }] },
+      ...rest,
     ], m)
   ));
   return { transaction: getBase64EncodedWireTransaction(tx), payment: fingerprint(tx.messageBytes), expires: blockhash.lastValidBlockHeight.toString() };
 }
 
+export const buildPayment = async (sponsor: Address, shop: Shop, order: Pick<SendOrder, "ref" | "user" | "dollars">) =>
+  buildMarkedPayment(sponsor, shop, order, await labelFor(sponsor, order.user), [{ to: sponsor, amount: sendUnits(order.dollars, shop) }]);
+
 /** Adds the sponsor's signature, only to the exact payment we built and only once the user has signed it. */
-export async function submitPayment(sponsor: KeyPairSigner, order: SendOrder, bytes: Uint8Array): Promise<Signature> {
+export async function submitPayment(sponsor: KeyPairSigner, order: Pick<SendOrder, "user" | "payment">, bytes: Uint8Array): Promise<Signature> {
   let tx: ReturnType<ReturnType<typeof getTransactionDecoder>["decode"]>;
   try { tx = getTransactionDecoder().decode(bytes); } catch { throw new PolicyError("not a transaction"); }
   if (fingerprint(tx.messageBytes) !== order.payment) throw new PolicyError("not the payment we built");
@@ -71,7 +77,7 @@ export async function submitPayment(sponsor: KeyPairSigner, order: SendOrder, by
 
 export type Paid = { paid: Signature } | { expired: boolean };
 /** Only our own payment can leave the marker, so if it is there the dollars arrived. */
-export async function findPayment(sponsor: Address, order: SendOrder): Promise<Paid> {
+export async function findPayment(sponsor: Address, order: Pick<SendOrder, "ref" | "expires">): Promise<Paid> {
   // Height first: if it has passed and the marker still isn't there, it never will be. 20 blocks extra, as servers can lag.
   const height = await serverRpc.getBlockHeight({ commitment: "confirmed" }).send();
   const paid = await findPayout(sponsor, order.ref);
@@ -81,7 +87,7 @@ export async function findPayment(sponsor: Address, order: SendOrder): Promise<P
 export const findRefund = (sponsor: Address, ref: string) => findPayout(sponsor, refundRef(ref));
 
 /** Gives the dollars back, once. */
-export async function refund(sponsor: KeyPairSigner, shop: Shop, order: SendOrder): Promise<Signature> {
+export async function refund(sponsor: KeyPairSigner, shop: Shop, order: Pick<SendOrder, "ref" | "user">, amount: bigint): Promise<Signature> {
   const ref = refundRef(order.ref);
   const [marker, source, destination, rent] = await Promise.all([
     markerFor(sponsor.address, ref), usdcAccount(sponsor.address, shop.usdcMint), usdcAccount(order.user, shop.usdcMint),
@@ -91,7 +97,7 @@ export async function refund(sponsor: KeyPairSigner, shop: Shop, order: SendOrde
     leaveMarker(sponsor, marker, ref, rent),
     await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: sponsor, owner: order.user, mint: shop.usdcMint }),
     getTransferCheckedInstruction({
-      source, mint: shop.usdcMint, destination, authority: sponsor, amount: sendUnits(order.dollars, shop), decimals: shop.usdcDecimals,
+      source, mint: shop.usdcMint, destination, authority: sponsor, amount, decimals: shop.usdcDecimals,
     }),
   ]);
 }

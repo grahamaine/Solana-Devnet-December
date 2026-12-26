@@ -64,6 +64,12 @@ function Home() {
           <Link href="/send" className={cls.outline}>Send money</Link>
         </Card>
       )}
+      {sendToPhone && (
+        <Card title="Pay your workers" right={<TestBadge />}>
+          <p className="text-sm text-[#aab7c0]">One list, one approval, everyone paid. In shillings, to MTN phones or accounts here.</p>
+          <Link href="/pay-workers" className={cls.outline}>Pay a list</Link>
+        </Card>
+      )}
       <Card title="Recent" right={<Link href="/history" className={cls.link}>See all</Link>}><ActivityList limit={3} /></Card>
     </div>
   );

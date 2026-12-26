@@ -7,6 +7,7 @@ A beginner signs in with an email or a wallet, tops up, and splits a bill, witho
 | `/` | Two doors in (email, wallet), then balance and the next step |
 | `/top-up` | Free test money, then USDC → credits in one transaction |
 | `/split` | The paid feature: one credit splits one bill, verified on the server |
+| `/pay-workers` | One list of phones and accounts, in shillings, paid with one approval, see [`../docs/PAY_WORKERS.md`](../docs/PAY_WORKERS.md) |
 | `/history`, `/help`, `/account` | Receipts, plain answers, account number and key export |
 | `/api/x402/split` | The same feature for scripts and AI agents: pay per request, see [`../docs/X402.md`](../docs/X402.md) |
 | `/docs` | How it works, in plain words, with links to real devnet payments |
@@ -23,7 +24,7 @@ npm run dev     # http://localhost:3000
 Settings are in [`.env.example`](.env.example); going live is in [`../docs/GO_LIVE.md`](../docs/GO_LIVE.md).
 
 To run everything on your own machine instead of devnet (WSL): start `solana-test-validator` with both programs
-loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402`, `npm run test:mobile-money` and `npm run test:send`.
+loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402`, `npm run test:mobile-money`, `npm run test:send` and `npm run test:pay-workers`.
 `scripts/test-localnet.sh web` in the repo root does all of that in one go.
 
 ## Layout
@@ -32,7 +33,7 @@ loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm r
 src/state/        sign-in (session, PrivyIsland), data, useMove (every payment state)
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
-src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, use, x402/split
+src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, pay-list, use, x402/split
 src/generated/    typed clients from the IDLs (npm run generate)
 ```
 
