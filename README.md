@@ -1,10 +1,27 @@
-# Solana Devnet December: Credits (Weeks 3 and 4)
+# SolanaSpender
 
-Encode Club Solana Developer Bootcamp. **Week 3:** the program takes the money itself. **Week 4:** someone who has never heard of Solana can use it.
+[![CI](https://github.com/grahamaine/Solana-Devnet-December/actions/workflows/ci.yml/badge.svg)](https://github.com/grahamaine/Solana-Devnet-December/actions/workflows/ci.yml)
+
+**For people who have never used Solana, and who get stuck needing SOL and a wallet before they can pay: sign in with an email, top up with USDC and split a bill, with every network fee covered.**
+
+**Live on devnet (play money):** https://solana-devnet-december-spender.vercel.app
+
+It sells one thing: a bill split fairly, to the cent. People pay **1 credit** (100 credits for $1). Scripts and AI agents pay **0.01 USDC** per request, with no account. Built for the Encode Club Solana Developer Bootcamp.
 
 - **Two doors in:** email (embedded wallet) or an existing wallet. Same code after sign-in.
 - **No SOL needed:** the server pays fees and deposits, and only for our own program. See [`docs/FEE_SPONSOR.md`](docs/FEE_SPONSOR.md).
-- **Go live:** [`docs/GO_LIVE.md`](docs/GO_LIVE.md). **User test sheet:** [`docs/USER_TEST.md`](docs/USER_TEST.md).
+- **Pay per request:** an [x402](https://docs.x402.org) paywall any script can pay. See [`docs/X402.md`](docs/X402.md).
+- **Go live:** [`docs/GO_LIVE.md`](docs/GO_LIVE.md). **User test sheet:** [`docs/USER_TEST.md`](docs/USER_TEST.md). **Progress:** [`PIPELINE-PROJECT.md`](PIPELINE-PROJECT.md).
+
+## Not in this version
+
+- Real money or mainnet. Everything runs on Solana devnet.
+- Holding or exchanging real shillings. Mobile money and cross-border sending are planned as demos in a provider's test system only.
+- Trading, swaps, lending or NFTs.
+- Sending credits between people. They can only be bought and used.
+- A phone app. The website works in a phone browser.
+
+## How the money works
 
 - **`buy_credits`** takes USDC and adds credit in **one transaction**: CPI into the Token Program (USDC in), then CPI into Token-2022 (credits out, signed by a program PDA).
 - **Token-2022 credit token** on devnet: **NonTransferable** (points that can't move between wallets), on-mint metadata, no freeze authority.
@@ -35,6 +52,8 @@ anchor build
 anchor test --provider.cluster localnet   # full test suite on a local validator
 ```
 
+GitHub runs the program tests, the sponsor attacks and the x402 payments on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
+
 Devnet needs a different build (SBPF v3), so deploy with step 1 of [`docs/GO_LIVE.md`](docs/GO_LIVE.md), not `anchor deploy`. Then:
 
 ```bash
@@ -64,6 +83,7 @@ programs/credits/src/
 scripts/                 create-credit-mint, initialize, buy-credits, verify-purchase, lib
 app/verifyPurchase.ts    server-side payment verification
 tests/credits.ts         localnet integration tests
+web/                     the website, the x402 paywall and the buyer script
 docs/MINT_AUTHORITY.md   the week 3 decision, written down
 ```
 

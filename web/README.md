@@ -8,6 +8,7 @@ A beginner signs in with an email or a wallet, tops up, and splits a bill, witho
 | `/top-up` | Free test money, then USDC → credits in one transaction |
 | `/split` | The paid feature: one credit splits one bill, verified on the server |
 | `/history`, `/help`, `/account` | Receipts, plain answers, account number and key export |
+| `/api/x402/split` | The same feature for scripts and AI agents: pay per request, see [`../docs/X402.md`](../docs/X402.md) |
 | `/advanced` | Pay up to 10 receivers in SOL, program details, admin controls |
 
 ## Run it
@@ -21,7 +22,8 @@ npm run dev     # http://localhost:3000
 Settings are in [`.env.example`](.env.example); going live is in [`../docs/GO_LIVE.md`](../docs/GO_LIVE.md).
 
 To run everything on your own machine instead of devnet (WSL): start `solana-test-validator` with both programs
-loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here and `npm run attack`.
+loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack` and `npm run test:x402`.
+`scripts/test-localnet.sh web` in the repo root does all of that in one go.
 
 ## Layout
 
@@ -29,7 +31,7 @@ loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm r
 src/state/        sign-in (session, PrivyIsland), data, useMove (every payment state)
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
-src/app/api/      config, rpc proxy, sponsor, test-money, use
+src/app/api/      config, rpc proxy, sponsor, test-money, use, x402/split
 src/generated/    typed clients from the IDLs (npm run generate)
 ```
 

@@ -40,7 +40,8 @@ const ENV_FILE = path.join(__dirname, "../web/.env.local");
     `RPC_URL=${URL}`,
     `NEXT_PUBLIC_CREDITS_PROGRAM_ID=${program.programId.toBase58()}`,
     `SPONSOR_SECRET_KEY=[${sponsor.secretKey.toString()}]`,
-    "TEST_MONEY=on", "",
+    "TEST_MONEY=on",
+    "X402_FACILITATOR_URL=http://127.0.0.1:4402", "", // started by `npm run test:x402`
   ].join("\n"));
   console.log("Ready. Now: cd web && npm run dev");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -5,6 +5,8 @@ import { PAY_RECEIVERS_PROGRAM_ADDRESS } from "@/generated/pay_receivers";
 // Everything in this file is public. Secrets live in lib/server/env.ts.
 export const CLUSTER = "devnet";
 export const CHAIN = "solana:devnet" as const;
+/** The same network, in the form x402 uses. */
+export const X402_NETWORK = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" as const;
 export const PUBLIC_RPC = "https://api.devnet.solana.com";
 
 /** Your own deploy (env var) wins over the id baked into the IDL. */
