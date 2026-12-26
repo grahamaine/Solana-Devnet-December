@@ -30,13 +30,13 @@ Rules: one hackathon at a time · no stage skipped · submit on D-1 · criteria 
 - [x] Checkpoint 1 submitted with a full description: N/A, Encode checkpoints are pace markers with nothing to submit
 
 ## Stage 3. Core build (by 50%): due 26 Dec 2026
-- [ ] Hero flow passes on testnet from a script, no mocks *(scripts exist: `yarn create-mint`, `init-config`, `buy`, `verify`; the first two have been run on devnet; `yarn buy` and `yarn verify` still need a run there)*
+- [ ] Hero flow passes on testnet from a script, no mocks *(scripts exist: `yarn create-mint`, `init-config`, `buy`, `verify`; the first three have been run on devnet, see the [first devnet purchase](https://explorer.solana.com/tx/242DKEZFQm66oMUmhKF7wPxGjyH12bMgzyLK9U1kcvxFEeScgkc861ZC84e9qZxv2StWivufDgo2BWYWYSAJM9dm?cluster=devnet); `yarn verify` and a bill split still need a run there)*
 - [x] Sponsor's headline feature is the heart of the product ([buy_credits](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/buy_credits.rs), [docs/MINT_AUTHORITY.md](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/docs/MINT_AUTHORITY.md))
 - [ ] Contract tests pass in CI, including failure paths *(failure-path tests exist in [tests/credits.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/credits.ts) and [tests/pay_receivers.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/tests/pay_receivers.ts); no CI runs them)*
 - [x] Mid-checkpoint submitted; all feedback answered within 48 hours: N/A, no feedback round in the bootcamp
 
 ## Stage 4. Harden and test with users (by 75%): due 6 Jan 2027
-- [ ] Demo works with my PC switched off (no localhost, no tunnels) *(site is on Vercel, and the credits program is on devnet, but top-up and bill split have not been tried there yet)*
+- [ ] Demo works with my PC switched off (no localhost, no tunnels) *(site is on Vercel, and the credits program is on devnet, and a [sponsored top-up](https://explorer.solana.com/tx/5G2yt69R37J8W2frgnms26AB1Zzv4wQ83kWxYGbLv4Mg5qEoXnGarjSJbSLgaWoKianEruBywSmEDPyBz9qvkSTM?cluster=devnet) went through on 25 Dec. A bill split has not been tried there yet)*
 - [ ] Judge path and seeded judge account in README
 - [ ] Failure cases handled (failed payment, wrong network, empty wallet) *(code paths in web/src/state/useMove.ts and web/src/lib/errors.ts, not yet tried on the live site)*
 - [ ] Secret scan clean; admin functions access-controlled *(admin half done: `has_one = admin` in [admin.rs](https://github.com/grahamaine/Solana-Devnet-December/blob/82fd52f/programs/credits/src/instructions/admin.rs). Open: GitGuardian flagged 2 high-entropy secrets in commit 82fd52f on 22 Dec)*
