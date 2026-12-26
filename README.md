@@ -28,7 +28,9 @@ Everything runs on **Solana devnet with test money**. Built for the Encode Club 
 | Bill split bought by a script over x402 | 0.01 USDC | x402 facilitator | [3J58xhAn…](https://explorer.solana.com/tx/3J58xhAnC2LLLp26VvXyJnsC8PdnMy8eFPgayvnokALVWN9zx2q5UTjV6bYGhVaxWdDqZDcZ7uGrwAJ9LDmX19Y7?cluster=devnet) |
 | Mobile money top-up, after signing in by email | UGX 10,000 → $2.31 | sponsor | MTN's **test system**, 26 Dec 2026; no transaction link kept |
 
-Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda, and paying a list of workers.
+Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda.
+
+Paying a list of workers worked on the live site on 26 Dec 2026: MTN's test system confirmed two phones, UGX 1,500 each, from [one payment](https://explorer.solana.com/tx/4wnTVzqc4BN7yXrPCvULXwAFgQifrbtTMm4mMAsd1Ezmwb3knJVbDpNU19EukuXHUsodWn4LbFRPUn8FrbrE6Z6k?cluster=devnet). Giving money back when MTN can't pay someone has only been tested locally.
 
 **What is on devnet**
 
