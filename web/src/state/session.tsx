@@ -16,6 +16,10 @@ const remember = (name: string | null) => {
 };
 const remembered = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
+/** Someone who signed in by email before is signed in again without asking. The names are Privy's own, plus ours. */
+const EMAIL_KEY = "email-account";
+const usedEmail = () => { try { return [EMAIL_KEY, "privy:token", "privy:refresh_token"].some((k) => localStorage.getItem(k)) || /(^|; )privy-/.test(document.cookie); } catch { return true; } };
+
 type Ctx = {
   session: Session | null;
   wallets: readonly UiWallet[];
@@ -23,6 +27,9 @@ type Ctx = {
   email: EmailDoor | null;
   /** The email service failed to load. Wallets still work. */
   emailDown: boolean;
+  /** Starts loading email sign-in. It is almost half of a first visit, so it waits until someone wants it. */
+  wantEmail: () => void;
+  emailWanted: boolean;
   chooseWallet: (wallet: UiWallet, account: UiWalletAccount) => void;
 };
 const SessionContext = createContext<Ctx | null>(null);
@@ -81,12 +88,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [emailDown, setEmailDown] = useState(false);
   const failEmail = useCallback(() => setEmailDown(true), []);
   const emailReady = !!email?.ready;
+  const [emailWanted, setEmailWanted] = useState(false);
+  const wantEmail = useCallback(() => setEmailWanted(true), []);
+  useEffect(() => { if (usedEmail()) wantEmail(); }, [wantEmail]);
+  const emailSession = !!email?.session;
   useEffect(() => {
-    if (!PRIVY_APP_ID) return;
+    if (!emailReady || email?.settingUp) return;
+    try { emailSession ? localStorage.setItem(EMAIL_KEY, "1") : localStorage.removeItem(EMAIL_KEY); } catch {}
+  }, [emailReady, emailSession, email?.settingUp]);
+  useEffect(() => {
+    if (!PRIVY_APP_ID || !emailWanted) return;
     if (emailReady) return setEmailDown(false);
-    const t = setTimeout(failEmail, 15_000);
+    const t = setTimeout(failEmail, 30_000);
     return () => clearTimeout(t);
-  }, [emailReady, failEmail]);
+  }, [emailReady, emailWanted, failEmail]);
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => setLast(remembered()), []);
 
@@ -101,10 +116,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const session = walletSession ?? email?.session ?? null;
   const lastWallet = !chosen && last ? wallets.find((w) => w.name === last) : undefined;
-  const value = useMemo(() => ({ session, wallets, email, emailDown, chooseWallet }), [session, wallets, email, emailDown, chooseWallet]);
+  const value = useMemo(() => ({ session, wallets, email, emailDown, wantEmail, emailWanted, chooseWallet }), [session, wallets, email, emailDown, wantEmail, emailWanted, chooseWallet]);
   return (
     <SessionContext.Provider value={value}>
-      {PrivyIsland && <Contain onFail={failEmail}><PrivyIsland onChange={setEmail} /></Contain>}
+      {PrivyIsland && emailWanted && <Contain onFail={failEmail}><PrivyIsland onChange={setEmail} /></Contain>}
       {lastWallet && <Reconnect wallet={lastWallet} onChoose={chooseWallet} />}
       {chosen && <WalletBridge key={chosen.account.address} {...chosen} onSession={onSession} />}
       {children}

@@ -57,6 +57,9 @@ jobs:
       - name: Website types
         run: npm run typecheck --prefix web
 
+      - name: Translations match the pages
+        run: npm run test:languages --prefix web
+
       - name: Rust unit tests
         run: cargo test --lib -p credits -p savings_group
 

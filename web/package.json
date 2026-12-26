@@ -14,6 +14,7 @@
     "test:mobile-money": "tsx scripts/test-mobile-money.ts",
     "test:savings": "tsx scripts/test-savings.ts",
     "test:pay-workers": "tsx scripts/test-pay-workers.ts",
+    "test:languages": "tsx scripts/test-languages.ts",
     "test:send": "tsx scripts/test-send.ts",
     "test:bills": "tsx scripts/test-bills.ts",
     "test:collections": "tsx scripts/test-collections.ts",

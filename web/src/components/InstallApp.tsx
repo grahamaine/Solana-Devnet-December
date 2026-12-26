@@ -1,7 +1,8 @@
 "use client";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { deviceStore } from "@/lib/client";
 import { Card, cls } from "./ui";
+import { useText } from "@/i18n/client";
 
 type InstallEvent = Event & { prompt: () => Promise<unknown>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 declare global {
@@ -28,29 +29,28 @@ function detect(): Device {
   return "computer";
 }
 
-const B = ({ children }: { children: ReactNode }) => <strong className="text-white">{children}</strong>;
-const STEPS: Record<Device, ReactNode[]> = {
+const STEPS: Record<Device, string[]> = {
   iphone: [
-    <>Tap the <B>Share</B> button. If you don&apos;t see it, tap <B>•••</B> first.</>,
-    <>Scroll down and tap <B>Add to Home Screen</B>.</>,
-    <>Tap <B>Add</B>. Then open SolanaSpender from your Home Screen.</>,
+    "Tap the <b>Share</b> button. If you don't see it, tap <b>•••</b> first.",
+    "Scroll down and tap <b>Add to Home Screen</b>.",
+    "Tap <b>Add</b>. Then open SolanaSpender from your Home Screen.",
   ],
   android: [
-    <>Open this page in <B>Chrome</B>, then tap <B>⋮</B> at the top.</>,
-    <>Tap <B>Add to Home screen</B> or <B>Install app</B>.</>,
-    <>Open SolanaSpender from your apps.</>,
+    "Open this page in <b>Chrome</b>, then tap <b>⋮</b> at the top.",
+    "Tap <b>Add to Home screen</b> or <b>Install app</b>.",
+    "Open SolanaSpender from your apps.",
   ],
   "mac-safari": [
-    <>In the menu bar, click <B>File</B>, then <B>Add to Dock</B>.</>,
-    <>Click <B>Add</B>. Then open SolanaSpender from your Dock.</>,
+    "In the menu bar, click <b>File</b>, then <b>Add to Dock</b>.",
+    "Click <b>Add</b>. Then open SolanaSpender from your Dock.",
   ],
   firefox: [
-    <>Open this page in <B>Chrome</B> or <B>Edge</B>.</>,
-    <>Click <B>Install app</B> here.</>,
+    "Open this page in <b>Chrome</b> or <b>Edge</b>.",
+    "Click <b>Install app</b> here.",
   ],
   computer: [
-    <>Open this page in <B>Chrome</B> or <B>Edge</B>.</>,
-    <>Click the install icon at the right of the address bar, or look for <B>Install</B> in the browser menu.</>,
+    "Open this page in <b>Chrome</b> or <b>Edge</b>.",
+    "Click the install icon at the right of the address bar, or look for <b>Install</b> in the browser menu.",
   ],
 };
 
@@ -59,6 +59,7 @@ const HIDE = "install-hidden";
 
 /** Offers to install the site as an app. Shows nothing once it runs as one. */
 export function InstallApp({ canHide = false }: { canHide?: boolean }) {
+  const { t, rich } = useText();
   const offer = useOffer();
   const [device, setDevice] = useState<Device | null>(null); // null until we know this isn't the installed app
   const [showSteps, setShowSteps] = useState(false);
@@ -85,24 +86,24 @@ export function InstallApp({ canHide = false }: { canHide?: boolean }) {
 
   return (
     <Card
-      title="Get the app"
-      right={canHide && !installed && <button className={cls.link} onClick={() => { store.write(HIDE, true); setDevice(null); }}>Not now</button>}
+      title={t("Get the app")}
+      right={canHide && !installed && <button className={cls.link} onClick={() => { store.write(HIDE, true); setDevice(null); }}>{t("Not now")}</button>}
     >
       {installed ? (
-        <p className="text-sm text-[#aab7c0]">Installed. Open SolanaSpender from your {device === "android" ? "apps" : "desktop or apps"}.</p>
+        <p className="text-sm text-[#aab7c0]">{device === "android" ? t("Installed. Open SolanaSpender from your apps.") : t("Installed. Open SolanaSpender from your desktop or apps.")}</p>
       ) : (
         <>
           <p className="text-sm text-[#aab7c0]">
-            Put SolanaSpender on this {device === "iphone" || device === "android" ? "device" : "computer"} and open it like any other app. It&apos;s free and takes almost no space.
+            {device === "iphone" || device === "android" ? t("Put SolanaSpender on this device and open it like any other app. It's free and takes almost no space.") : t("Put SolanaSpender on this computer and open it like any other app. It's free and takes almost no space.")}
           </p>
           {showSteps ? (
             <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-[#d5dde2] marker:text-[#0af0f5]">
-              {STEPS[device].map((s, i) => <li key={i}>{s}</li>)}
+              {STEPS[device].map((s, i) => <li key={i}>{rich(s, { b: (c) => <strong className="text-white">{c}</strong> })}</li>)}
             </ol>
           ) : (
-            <button className={cls.outline} onClick={install}>{offer ? "Install app" : "Show me how"}</button>
+            <button className={cls.outline} onClick={install}>{offer ? t("Install app") : t("Show me how")}</button>
           )}
-          {device === "iphone" && showSteps && <p className="text-xs text-[#94a3ad]">The app asks you to sign in once more. Use the same email to see the same balance.</p>}
+          {device === "iphone" && showSteps && <p className="text-xs text-[#94a3ad]">{t("The app asks you to sign in once more. Use the same email to see the same balance.")}</p>}
         </>
       )}
     </Card>

@@ -89,6 +89,8 @@ The server never takes the browser's word for a payment. It reads it from the ch
 | Pay a list of workers in shillings, on MTN phones or accounts, with one approval (test) | `/pay-workers` | [PAY_WORKERS.md](docs/PAY_WORKERS.md) |
 | Collect money for school fees, a wedding or a funeral with one WhatsApp link; people give without an account (test; not yet tried on devnet) | `/collect` | [COLLECTIONS.md](docs/COLLECTIONS.md) |
 | See every payment and its public receipt | `/history` | |
+| Use the site in Luganda or Swahili (first draft, not yet checked by a native speaker) | globe at the top of every page | [LANGUAGES.md](docs/LANGUAGES.md) |
+| Use less data on a slow or costly connection | bottom of every page | [LANGUAGES.md](docs/LANGUAGES.md#low-data) |
 | Pay up to 10 receivers in SOL at once | `/advanced` | [pay_receivers](#pay_receivers-a-spender-pays-receivers) |
 
 ## Solana parts used
@@ -214,6 +216,7 @@ programs/savings_group/  the savings group program (docs/SAVINGS_GROUPS.md)
 | [docs/BILLS.md](docs/BILLS.md) | See how supplier bills are checked and paid once |
 | [docs/PAY_WORKERS.md](docs/PAY_WORKERS.md) | How paying a list works, and what stops a wrong or double payment |
 | [docs/COLLECTIONS.md](docs/COLLECTIONS.md) | See how collection links work, and who sees what |
+| [docs/LANGUAGES.md](docs/LANGUAGES.md) | Correct a translation, add text, or see what low data leaves out |
 | [docs/USER_TEST.md](docs/USER_TEST.md) | Run a user test |
 | [CRITERIA.md](CRITERIA.md) · [PIPELINE-PROJECT.md](PIPELINE-PROJECT.md) | Follow progress against the bootcamp |
 

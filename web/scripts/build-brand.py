@@ -62,8 +62,15 @@ bars, letters = bars_mask(), letters_mask()
 mark = cut(bars)
 both = Image.fromarray(np.maximum(np.asarray(bars), np.asarray(letters)))
 logo = cut(both)
-mark.save(PUBLIC / "mark.webp", quality=92, method=6)
-logo.resize((960, round(960 * logo.height / logo.width)), Image.LANCZOS).save(PUBLIC / "logo.webp", quality=92, method=6)
+
+
+def shrink(im, w):
+    """Three times the size it is shown at: sharp on any phone, and a small download."""
+    return im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
+
+
+shrink(mark, 168).save(PUBLIC / "mark.webp", quality=90, method=6)
+shrink(logo, 560).save(PUBLIC / "logo.webp", quality=88, method=6)
 
 
 def tile(size, radius, fill):
