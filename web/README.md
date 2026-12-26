@@ -11,6 +11,7 @@ A beginner signs in with an email or a wallet, tops up, and splits a bill, witho
 | `/history`, `/help`, `/account` | Receipts, plain answers, account number and key export |
 | `/api/x402/split` | The same feature for scripts and AI agents: pay per request, see [`../docs/X402.md`](../docs/X402.md) |
 | `/bills`, `/bills/request` | Check and pay a supplier's bill, or make one to send, see [`../docs/BILLS.md`](../docs/BILLS.md) |
+| `/collect`, `/c/<code>` | Make a collection link, and the page people open to give, see [`../docs/COLLECTIONS.md`](../docs/COLLECTIONS.md) |
 | `/docs` | How it works, in plain words, with links to real devnet payments |
 | `/advanced` | Pay up to 10 receivers in SOL, program details, admin controls |
 
@@ -25,7 +26,7 @@ npm run dev     # http://localhost:3000
 Settings are in [`.env.example`](.env.example); going live is in [`../docs/GO_LIVE.md`](../docs/GO_LIVE.md).
 
 To run everything on your own machine instead of devnet (WSL): start `solana-test-validator` with both programs
-loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402`, `npm run test:mobile-money`, `npm run test:send`, `npm run test:bills` and `npm run test:pay-workers`.
+loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm run dev` here, `npm run attack`, `npm run test:x402`, `npm run test:mobile-money`, `npm run test:send`, `npm run test:bills`, `npm run test:pay-workers` and `npm run test:collections`.
 `scripts/test-localnet.sh web` in the repo root does all of that in one go.
 
 ## Layout
@@ -35,7 +36,7 @@ src/state/        sign-in (session, PrivyIsland), data, useMove (every payment s
 public/sw.js      the offline page for the installed app; never stores balances or payments
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
-src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, bills, pay-list, use, x402/split
+src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, bills, pay-list, collect, use, x402/split
 src/generated/    typed clients from the IDLs (npm run generate)
 ```
 

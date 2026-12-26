@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Address } from "@solana/kit";
+import type { Collection } from "../collections";
 import type { Country } from "../mobile-money";
 import type { PayList } from "../pay-list";
 
@@ -13,7 +14,12 @@ export type SendOrder = {
 export type BillOrder = { user: Address; payment: string };
 /** `ref` comes from what's on the list, see listRef. */
 export type PayListOrder = PayList & { ref: string; user: Address; payment: string; expires: string };
-type Orders = { "top-up": TopUpOrder; send: SendOrder; bill: BillOrder; "pay-list": PayListOrder };
+/** Shillings from a phone, for someone else's collection. `user` is the organiser, who gets the dollars. */
+export type PhoneGiftOrder = TopUpOrder & { collection: string };
+type Orders = {
+  "top-up": TopUpOrder; send: SendOrder; bill: BillOrder; "pay-list": PayListOrder;
+  collection: Collection; "phone-gift": PhoneGiftOrder; "collection-action": BillOrder;
+};
 
 const sign = (kind: string, text: string) =>
   createHmac("sha256", process.env.SPONSOR_SECRET_KEY!).update(`mobile-money-v1:${kind}:${text}`).digest();

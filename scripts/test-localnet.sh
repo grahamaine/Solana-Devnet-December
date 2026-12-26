@@ -40,6 +40,7 @@ case "${1:-}" in
     npm run test:mobile-money || { cat "$WORK/web.log"; exit 1; }
     npm run test:send || { cat "$WORK/web.log"; exit 1; }
     npm run test:bills || { cat "$WORK/web.log"; exit 1; }
-    npm run test:pay-workers || { cat "$WORK/web.log"; exit 1; } ;;
+    npm run test:pay-workers || { cat "$WORK/web.log"; exit 1; }
+    npm run test:collections || { cat "$WORK/web.log"; exit 1; } ;;
   *) echo "Usage: $0 programs | web" >&2; exit 2 ;;
 esac

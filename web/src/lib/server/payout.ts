@@ -41,10 +41,13 @@ export async function findPayout(sponsor: Address, ref: string): Promise<Signatu
   return first.signature;
 }
 
-/** Sends the dollars and leaves the marker in one transaction: both happen or neither, however often it is retried. */
-export async function payOut(sponsor: KeyPairSigner, shop: Shop, order: TopUpOrder): Promise<Signature> {
-  const [marker, label, source, destination, rent] = await Promise.all([
-    markerFor(sponsor.address, order.ref), labelFor(sponsor.address, order.user),
+/**
+ * Sends the dollars and leaves the marker in one transaction: both happen or neither, however often it is retried.
+ * `labels` lets it be counted later; by default, against the user's own daily limit.
+ */
+export async function payOut(sponsor: KeyPairSigner, shop: Shop, order: TopUpOrder, labels?: Address[]): Promise<Signature> {
+  const [marker, counted, source, destination, rent] = await Promise.all([
+    markerFor(sponsor.address, order.ref), labels ?? labelFor(sponsor.address, order.user).then((l) => [l]),
     usdcAccount(sponsor.address, shop.usdcMint), usdcAccount(order.user, shop.usdcMint),
     serverRpc.getMinimumBalanceForRentExemption(MARKER_SIZE).send(),
   ]);
@@ -55,6 +58,6 @@ export async function payOut(sponsor: KeyPairSigner, shop: Shop, order: TopUpOrd
   return sendAsSponsor(sponsor, [
     leaveMarker(sponsor, marker, order.ref, rent),
     await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: sponsor, owner: order.user, mint: shop.usdcMint }),
-    { ...transfer, accounts: [...transfer.accounts, { address: label, role: AccountRole.READONLY }] },
+    { ...transfer, accounts: [...transfer.accounts, ...counted.map((address) => ({ address, role: AccountRole.READONLY }))] },
   ]);
 }
