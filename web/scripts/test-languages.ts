@@ -37,6 +37,7 @@ for (const file of files) {
       for (const [, name] of says.matchAll(/\{(\w+)\}/g)) if (!given.includes(name)) unfilled.push(`${file}: "${says}" is never given {${name}}`);
     }
     if (ts.isPropertyAssignment(n) && ["message", "problem"].includes(n.name.getText()) && !file.includes("x402")) show(n.initializer);
+    if (ts.isPropertyAssignment(n) && ["label", "short"].includes(n.name.getText()) && file.endsWith("Shell.tsx")) show(n.initializer); // the menu
     ts.forEachChild(n, walk);
   })(sf);
 }

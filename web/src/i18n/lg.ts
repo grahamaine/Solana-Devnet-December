@@ -680,4 +680,12 @@ export const lg: Pack = {
   "We've reached today's limit for new groups. Please come back tomorrow.": "Tutuuse ku kkomo ly'ebibiina ebipya olwaleero. Komawo enkya.",
   "Who holds a savings group's money?": "Ani akuuma ssente z'ekibiina?",
   "A program on the public record, not a person. It only pays the member whose turn it is, so nobody can walk off with the pot, not even whoever started the group. While this is a test, we can still update that program ourselves.": "Pulogulaamu eri mu biwandiiko eby'olukale, so si muntu. Esasula mmemba ali ku luwalo lwe yekka, kale tewali asobola kudduka na nsawo, newankubadde eyatandika ekibiina. Nga kino kikyali kya kugezesa, ffe tukyasobola okukyusa pulogulaamu eyo.",
+
+  // Pay tab
+  "Split": "Gabana",
+  "Choose who you're paying. Test money only.": "Londa gw'osasula. Ssente za kugezesa zokka.",
+  "Pay people": "Sasula abantu",
+  "Your workers, a phone or a supplier.": "Abakozi bo, essimu oba omusuubuzi.",
+  "Check a supplier's bill and pay it.": "Kebera bbili y'omusuubuzi ogisasule.",
+  "Ways to pay": "Engeri z'okusasulamu",
 };

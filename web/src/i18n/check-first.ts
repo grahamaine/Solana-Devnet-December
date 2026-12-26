@@ -82,4 +82,5 @@ export const CHECK_FIRST: string[] = [
   "The group has moved on since you opened this page. Nothing was charged.",
   "The members or the order just changed. Please read them again before you agree.",
   "A program on the public record, not a person. It only pays the member whose turn it is, so nobody can walk off with the pot, not even whoever started the group. While this is a test, we can still update that program ourselves.",
+  "Choose who you're paying. Test money only.",
 ];

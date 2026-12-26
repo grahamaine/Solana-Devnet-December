@@ -680,4 +680,12 @@ export const sw: Pack = {
   "We've reached today's limit for new groups. Please come back tomorrow.": "Tumefikia kikomo cha leo cha vikundi vipya. Tafadhali rudi kesho.",
   "Who holds a savings group's money?": "Nani anashikilia pesa za kikundi cha akiba?",
   "A program on the public record, not a person. It only pays the member whose turn it is, so nobody can walk off with the pot, not even whoever started the group. While this is a test, we can still update that program ourselves.": "Programu iliyo kwenye rekodi ya umma, siyo mtu. Inamlipa tu mwanachama ambaye ni zamu yake, kwa hiyo hakuna anayeweza kutoroka na fungu, hata aliyeanzisha kikundi. Wakati huu wa majaribio, bado tunaweza kuibadilisha programu hiyo sisi wenyewe.",
+
+  // Pay tab
+  "Split": "Gawana",
+  "Choose who you're paying. Test money only.": "Chagua unayemlipa. Pesa za majaribio tu.",
+  "Pay people": "Lipa watu",
+  "Your workers, a phone or a supplier.": "Wafanyakazi wako, simu au msambazaji.",
+  "Check a supplier's bill and pay it.": "Kagua bili ya msambazaji na uilipe.",
+  "Ways to pay": "Njia za kulipa",
 };

@@ -3,7 +3,7 @@ import Link from "@/components/Link";
 import { ActivityList } from "@/components/ActivityList";
 import { InstallApp } from "@/components/InstallApp";
 import { SignIn } from "@/components/SignIn";
-import { Card, Note, TestBadge, cls } from "@/components/ui";
+import { Card, Note, cls } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { formatUnits, usd } from "@/lib/format";
 import { useData } from "@/state/data";
@@ -67,25 +67,10 @@ function Home() {
           <Link href="/top-up" className={cls.primary}>{t("Top up your balance")}</Link>
         </Card>
       ))}
-      {sendToPhone && (
-        <Card title={t("Send money to a phone")} right={<TestBadge />}>
-          <p className="text-sm text-[#aab7c0]">{t("To mobile money in Rwanda or Uganda. They don't need an account here.")}</p>
-          <Link href="/send" className={cls.outline}>{t("Send money")}</Link>
-        </Card>
-      )}
-      <Card title={t("Supplier bills")}>
-        <p className="text-sm text-[#aab7c0]">{t("Check who a bill really comes from before you pay it, or ask a customer to pay you.")}</p>
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/bills" className={cls.outline}>{t("Pay a bill")}</Link>
-          <Link href="/bills/request" className={cls.outline}>{t("Ask for payment")}</Link>
-        </div>
+      <Card title={t("Pay people")}>
+        <p className="text-sm text-[#aab7c0]">{sendToPhone ? t("Your workers, a phone or a supplier.") : t("Check a supplier's bill and pay it.")}</p>
+        <Link href="/pay" className={cls.outline}>{t("Ways to pay")}</Link>
       </Card>
-      {sendToPhone && (
-        <Card title={t("Pay your workers")} right={<TestBadge />}>
-          <p className="text-sm text-[#aab7c0]">{t("One list, one approval, everyone paid. In shillings, to MTN phones or accounts here.")}</p>
-          <Link href="/pay-workers" className={cls.outline}>{t("Pay a list")}</Link>
-        </Card>
-      )}
       <Card title={t("Collect money together")}>
         <p className="text-sm text-[#aab7c0]">{t("One link for school fees, a wedding or a funeral. People can give without an account.")}</p>
         <Link href="/collect" className={cls.outline}>{t("Start a collection")}</Link>

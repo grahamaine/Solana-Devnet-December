@@ -5,7 +5,7 @@ The site is in English, Luganda and Swahili. People choose with the globe at the
 **The Luganda and Swahili were drafted by Claude, an AI, and no native speaker has checked them yet.** Luganda is the less certain of the two. Until they are checked:
 
 - A line at the bottom of every page says the translation is new and how to go back to English.
-- The final approval buttons for bills, worker lists and sending, and the main money warnings, show the English under the translation (`InEnglish`).
+- The final approval buttons for bills, worker lists, sending and savings groups, and the main money warnings, show the English under the translation (`InEnglish`).
 - [`check-first.ts`](../web/src/i18n/check-first.ts) lists the sentences where a wrong word could cost someone money. Check those first.
 
 The "How it works" and "For crypto users" pages are in English only. So are pop-ups from Privy and from wallets.
@@ -29,7 +29,7 @@ Once a native speaker has checked a language, remove the line in `Shell.tsx` and
 
 ## How the right language is served
 
-Every page is built once per language, under `/en`, `/lg` and `/sw`. The `lang` cookie picks the copy, using the rewrites in [`next.config.mjs`](../web/next.config.mjs), so the address people see and share never changes. Someone who opens a shared link sees their own language, not the sender's. Each language is a separate download of about 14 KB.
+Every page is built once per language, under `/en`, `/lg` and `/sw`. The `lang` cookie picks the copy, using the rewrites in [`next.config.mjs`](../web/next.config.mjs), so the address people see and share never changes. Someone who opens a shared link sees their own language, not the sender's. Each language is a separate download of about 19 KB.
 
 New pages go in `web/src/app/[lang]/`.
 
@@ -39,7 +39,9 @@ First visit to the home page on a phone, compressed, measured on 26 December 202
 
 | | Before | Now | With "Use less data" |
 |---|---|---|---|
-| Total | 842 KB | 434 KB | 234 KB |
+| Total | 842 KB | 444 KB | 240 KB |
+
+Luganda and Swahili add about 19 KB. "Before" is the site just before this change, without savings groups or the Pay tab.
 
 - **For everyone:** the email sign-in code (382 KB) now loads when someone taps the email box, or at once for someone who signed in by email before. The logo is smaller.
 - **"Use less data"**, at the bottom of every page, also leaves out the background art, the special fonts, the glow and the early loading of other pages. It turns itself on when the phone is set to save data or the signal is very weak, unless the person has chosen otherwise.
