@@ -35,9 +35,14 @@ the first one went, and finishes it if it was cut short. To pay the same people 
 If someone on a changed list was already paid for that day from this device, the page asks for a tick first. It can't see
 lists paid from another device unless they are exactly the same.
 
+## Tried for real
+
+On 26 Dec 2026, on the live site, one approval paid two phones UGX 1,500 each. [The payment](https://explorer.solana.com/tx/4wnTVzqc4BN7yXrPCvULXwAFgQifrbtTMm4mMAsd1Ezmwb3knJVbDpNU19EukuXHUsodWn4LbFRPUn8FrbrE6Z6k?cluster=devnet) moved 0.693322 test USDC, the
+user paid no network fee, and MTN's test system confirmed both phones.
+
 ## Not done yet
 
-- Never run against MTN's own test system, only the stand-in in `web/scripts/fake-mtn.ts`.
+- A failed phone and its refund have only been tested with the stand-in in `web/scripts/fake-mtn.ts`, not with MTN itself.
 - Nothing finishes a list in the background. If the page is closed too early, open it again, or enter the same list.
 - If MTN refuses a request outright instead of accepting it and failing it later, that person stays on **Waiting**.
 - Airtel Money, looking up the name on a phone number, and a live exchange rate.
