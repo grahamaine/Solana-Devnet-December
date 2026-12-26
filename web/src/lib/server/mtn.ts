@@ -1,49 +1,76 @@
 import "server-only";
 
-// MTN MoMo Collections: asks a phone for money, then says whether it was paid. Same calls as the Pamoja dapp.
+// MTN MoMo: Collections takes money from a phone, Disbursements sends money to one. Same calls as the Pamoja dapp.
 // Test system only: it approves payments by itself, no phone rings and no real money moves.
 const BASE = process.env.MTN_BASE_URL || "https://sandbox.momodeveloper.mtn.com";
-const { MTN_SUBSCRIPTION_KEY, MTN_API_USER, MTN_API_KEY } = process.env;
 const CURRENCY = "EUR"; // the only one the test system accepts, so 5,000 shillings is sent as "5000"
 
-/** Off without credentials, and off for anything but the test system: real shillings must never buy test dollars. */
-export const MTN_ON =
-  !!MTN_SUBSCRIPTION_KEY && !!MTN_API_USER && !!MTN_API_KEY && (process.env.MTN_TARGET_ENV || "sandbox") === "sandbox";
+type Product = { path: "collection" | "disbursement"; key?: string; user?: string; secret?: string };
+const env = process.env;
+const COLLECTIONS: Product = { path: "collection", key: env.MTN_SUBSCRIPTION_KEY, user: env.MTN_API_USER, secret: env.MTN_API_KEY };
+const DISBURSEMENTS: Product = { path: "disbursement", key: env.MTN_PAYOUT_SUBSCRIPTION_KEY, user: env.MTN_PAYOUT_API_USER, secret: env.MTN_PAYOUT_API_KEY };
 
-async function call(path: string, init: RequestInit & { headers: Record<string, string> }) {
-  const res = await fetch(`${BASE}/collection${path}`, {
+/** Off without credentials, and off for anything but the test system: real money must never mix with test dollars. */
+const on = (p: Product) => !!p.key && !!p.user && !!p.secret && (env.MTN_TARGET_ENV || "sandbox") === "sandbox";
+export const COLLECTIONS_ON = on(COLLECTIONS);
+export const DISBURSEMENTS_ON = on(DISBURSEMENTS);
+
+const call = (p: Product, path: string, init: RequestInit & { headers: Record<string, string> }) =>
+  fetch(`${BASE}/${p.path}${path}`, {
     ...init, cache: "no-store", signal: AbortSignal.timeout(10_000),
-    headers: { "Ocp-Apim-Subscription-Key": MTN_SUBSCRIPTION_KEY!, ...init.headers },
+    headers: { "Ocp-Apim-Subscription-Key": p.key!, ...init.headers },
   });
-  if (!res.ok) throw new Error(`MTN ${path.split("/")[1]} answered ${res.status}`); // never log the body or the keys
-  return res;
+// Never log the body or the keys.
+const refused = (p: Product, what: string, res: Response) => new Error(`MTN ${p.path} ${what} answered ${res.status}`);
+
+async function authorized(p: Product) {
+  const res = await call(p, "/token/", { method: "POST", headers: { Authorization: `Basic ${Buffer.from(`${p.user}:${p.secret}`).toString("base64")}` } });
+  if (!res.ok) throw refused(p, "token", res);
+  return { Authorization: `Bearer ${(await res.json()).access_token}`, "X-Target-Environment": "sandbox" };
 }
 
-async function authorized() {
-  const basic = Buffer.from(`${MTN_API_USER}:${MTN_API_KEY}`).toString("base64");
-  const res = await call("/token/", { method: "POST", headers: { Authorization: `Basic ${basic}` } });
-  const { access_token } = await res.json();
-  return { Authorization: `Bearer ${access_token}`, "X-Target-Environment": "sandbox" };
-}
-
-/** `ref` is a UUID we choose. MTN refuses the same one twice. */
-export async function requestPayment(ref: string, phone: string, amount: number) {
-  await call("/v1_0/requesttopay", {
+const post = async (p: Product, path: string, ref: string, body: object) =>
+  call(p, path, {
     method: "POST",
-    headers: { ...(await authorized()), "X-Reference-Id": ref, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      amount: String(amount), currency: CURRENCY, externalId: ref, payer: { partyIdType: "MSISDN", partyId: phone },
-      payerMessage: "SolanaSpender top-up", payeeNote: "SolanaSpender top-up",
-    }),
+    headers: { ...(await authorized(p)), "X-Reference-Id": ref, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, currency: CURRENCY, externalId: ref }),
   });
-}
 
-/** MTN's own word on a payment. "paid" only if it is for the full amount. */
-export async function paymentStatus(ref: string, amount: number): Promise<"pending" | "paid" | "failed"> {
-  const p = await (await call(`/v1_0/requesttopay/${ref}`, { headers: await authorized() })).json();
-  if (p.status === "SUCCESSFUL") {
-    if (Number(p.amount) !== amount || p.currency !== CURRENCY) throw new Error("MTN amount does not match the order");
+export type MoneyStatus = "pending" | "paid" | "failed";
+/** MTN's own word on a payment, or null if it has never heard of it. "paid" only if it is for the full amount. */
+async function status(p: Product, path: string, amount: number): Promise<MoneyStatus | null> {
+  const res = await call(p, path, { headers: await authorized(p) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw refused(p, "status", res);
+  const found = await res.json();
+  if (found.status === "SUCCESSFUL") {
+    if (Number(found.amount) !== amount || found.currency !== CURRENCY) throw new Error("MTN amount does not match the order");
     return "paid";
   }
-  return p.status === "PENDING" ? "pending" : "failed";
+  if (found.status === "FAILED" || found.status === "REJECTED" || found.status === "TIMEOUT") return "failed";
+  return "pending"; // anything we don't recognise is not an answer yet
 }
+
+const phoneNumber = (partyId: string) => ({ partyIdType: "MSISDN", partyId });
+
+/** Asks a phone for money. `ref` is a UUID we choose. */
+export async function requestPayment(ref: string, phone: string, amount: number) {
+  const res = await post(COLLECTIONS, "/v1_0/requesttopay", ref, {
+    amount: String(amount), payer: phoneNumber(phone), payerMessage: "SolanaSpender top-up", payeeNote: "SolanaSpender top-up",
+  });
+  if (!res.ok) throw refused(COLLECTIONS, "request", res);
+}
+export async function paymentStatus(ref: string, amount: number): Promise<MoneyStatus> {
+  const s = await status(COLLECTIONS, `/v1_0/requesttopay/${ref}`, amount);
+  if (!s) throw new Error("MTN does not know this payment");
+  return s;
+}
+
+/** Sends money to a phone. MTN refuses the same `ref` twice (409), so asking again can never pay twice. */
+export async function payPhone(ref: string, phone: string, amount: number) {
+  const res = await post(DISBURSEMENTS, "/v1_0/transfer", ref, {
+    amount: String(amount), payee: phoneNumber(phone), payerMessage: "SolanaSpender transfer", payeeNote: "Money from SolanaSpender",
+  });
+  if (!res.ok && res.status !== 409) throw refused(DISBURSEMENTS, "transfer", res);
+}
+export const phonePayoutStatus = (ref: string, amount: number) => status(DISBURSEMENTS, `/v1_0/transfer/${ref}`, amount);

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { signature } from "@solana/kit";
 import { type Shop, topUpInstruction, waitForConfirmation } from "@/lib/chain";
 import { explorerTx } from "@/lib/config";
-import { FriendlyError, toProblem } from "@/lib/errors";
+import { toProblem } from "@/lib/errors";
+import { deviceStore, pause, post } from "@/lib/client";
 import { formatUnits, usd } from "@/lib/format";
 import { UGX_PACKS, normalizePhone, ugx, ugxToUsdc } from "@/lib/mobile-money";
 import { quote } from "@/lib/quote";
@@ -11,29 +12,17 @@ import { useData } from "@/state/data";
 import { useSession } from "@/state/session";
 import { useMove } from "@/state/useMove";
 import { MoveStatus } from "./MoveStatus";
-import { Card, Note, cls } from "./ui";
+import { Card, Note, TestBadge, cls } from "./ui";
 
 /** Kept on this device until it's settled, so a reload never loses a payment. */
 type Pending = { order: string; ugx: number };
-const store = {
-  read: (key: string): Pending | null => { try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; } },
-  write: (key: string, p: Pending | null) => { try { p ? localStorage.setItem(key, JSON.stringify(p)) : localStorage.removeItem(key); } catch {} },
-};
-
+const store = deviceStore<Pending>();
 type Step =
   | { at: "form"; problem?: string }
   | { at: "asking" }
   | { at: "waiting"; pending: Pending }
   | { at: "stuck"; pending: Pending; problem: string }
   | { at: "paid"; ugx: number; signature: string };
-
-const post = async (path: string, body: unknown) => {
-  const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const json = await res.json();
-  if (!res.ok) throw new FriendlyError(json.problem);
-  return json;
-};
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function MobileMoney({ shop }: { shop: Shop }) {
   const { session } = useSession();
@@ -126,7 +115,7 @@ export function MobileMoney({ shop }: { shop: Shop }) {
 
   const busy = step.at === "asking";
   return (
-    <Card title="Pay with mobile money" right={<span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200">Test</span>}>
+    <Card title="Pay with mobile money" right={<TestBadge />}>
       <p className="text-sm text-[#aab7c0]">This uses MTN&apos;s test system. No real shillings leave your phone, and you won&apos;t get a prompt: it approves by itself.</p>
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Amount in shillings">
         {UGX_PACKS.map((n) => (

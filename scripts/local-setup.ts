@@ -41,8 +41,9 @@ const ENV_FILE = path.join(__dirname, "../web/.env.local");
     `NEXT_PUBLIC_CREDITS_PROGRAM_ID=${program.programId.toBase58()}`,
     `SPONSOR_SECRET_KEY=[${sponsor.secretKey.toString()}]`,
     "TEST_MONEY=on",
-    // Not real: `npm run test:mobile-money` starts a stand-in for MTN that accepts these.
+    // Not real: the mobile money tests start a stand-in for MTN that accepts these.
     "MTN_BASE_URL=http://127.0.0.1:4403", "MTN_SUBSCRIPTION_KEY=local-key", "MTN_API_USER=local-user", "MTN_API_KEY=local-secret",
+    "MTN_PAYOUT_SUBSCRIPTION_KEY=payout-key", "MTN_PAYOUT_API_USER=payout-user", "MTN_PAYOUT_API_KEY=payout-secret",
     "X402_FACILITATOR_URL=http://127.0.0.1:4402", "", // started by `npm run test:x402`
   ].join("\n"));
   console.log("Ready. Now: cd web && npm run dev");

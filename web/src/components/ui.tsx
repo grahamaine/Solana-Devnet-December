@@ -82,6 +82,11 @@ export function Note({ tone, children }: { tone: "good" | "bad" | "wait" | "plai
   );
 }
 
+/** For anything that talks to a payment company's test system. */
+export const TestBadge = () => (
+  <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-200">Test</span>
+);
+
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div>
