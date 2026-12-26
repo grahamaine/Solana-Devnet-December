@@ -9,6 +9,7 @@ A beginner signs in with an email or a wallet, tops up, and splits a bill, witho
 | `/split` | The paid feature: one credit splits one bill, verified on the server |
 | `/history`, `/help`, `/account` | Receipts, plain answers, account number and key export |
 | `/api/x402/split` | The same feature for scripts and AI agents: pay per request, see [`../docs/X402.md`](../docs/X402.md) |
+| `/docs` | How it works, in plain words, with links to real devnet payments |
 | `/advanced` | Pay up to 10 receivers in SOL, program details, admin controls |
 
 ## Run it
