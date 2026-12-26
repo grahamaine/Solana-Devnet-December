@@ -5,7 +5,7 @@ import { getSponsor, serverRpc } from "@/lib/server/env";
 import { DISBURSEMENTS_ON, payPhone, phonePayoutStatus } from "@/lib/server/mtn";
 import { openOrder } from "@/lib/server/orders";
 import { failed, problem, readJson } from "@/lib/server/respond";
-import { findPayment, findRefund, refund } from "@/lib/server/send-to-phone";
+import { findPayment, findRefund, refund, sendUnits } from "@/lib/server/send-to-phone";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     if (!status) await payPhone(order.ref, order.phone, amount);
     if (status === "paid") return Response.json({ status: "delivered", signature: found.paid });
     if (status !== "failed") return Response.json({ status: "pending" });
-    const back = (await findRefund(sponsor.address, order.ref)) ?? (await refund(sponsor, shop, order));
+    const back = (await findRefund(sponsor.address, order.ref)) ?? (await refund(sponsor, shop, order, sendUnits(order.dollars, shop)));
     return Response.json({ status: "refunded", signature: back });
   } catch (e) {
     return failed(e);

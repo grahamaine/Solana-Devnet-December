@@ -28,7 +28,7 @@ Everything runs on **Solana devnet with test money**. Built for the Encode Club 
 | Bill split bought by a script over x402 | 0.01 USDC | x402 facilitator | [3J58xhAn…](https://explorer.solana.com/tx/3J58xhAnC2LLLp26VvXyJnsC8PdnMy8eFPgayvnokALVWN9zx2q5UTjV6bYGhVaxWdDqZDcZ7uGrwAJ9LDmX19Y7?cluster=devnet) |
 | Mobile money top-up, after signing in by email | UGX 10,000 → $2.31 | sponsor | MTN's **test system**, 26 Dec 2026; no transaction link kept |
 
-Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda.
+Built and tested on a local machine, but **not yet run against MTN's own test system**: sending to a phone in Rwanda or Uganda, and paying a list of workers.
 
 **What is on devnet**
 
@@ -85,6 +85,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 | Top up in Uganda shillings (test) | `/top-up` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md) |
 | Send to a phone in Rwanda or Uganda (test; appears once its MTN keys are set) | `/send` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md#sending-to-a-phone) |
 | Pay a supplier's bill in shillings, shared as a WhatsApp link, once you approve it (test; not yet tried on devnet) | `/bills` | [BILLS.md](docs/BILLS.md) |
+| Pay a list of workers in shillings, on MTN phones or accounts, with one approval (test) | `/pay-workers` | [PAY_WORKERS.md](docs/PAY_WORKERS.md) |
 | See every payment and its public receipt | `/history` | |
 | Pay up to 10 receivers in SOL at once | `/advanced` | [pay_receivers](#pay_receivers-a-spender-pays-receivers) |
 
@@ -207,6 +208,7 @@ docs/MINT_AUTHORITY.md   the week 3 decision, written down
 | [docs/X402.md](docs/X402.md) | Pay per request from a script or an AI agent |
 | [docs/MOBILE_MONEY.md](docs/MOBILE_MONEY.md) | Try mobile money on MTN's test system |
 | [docs/BILLS.md](docs/BILLS.md) | See how supplier bills are checked and paid once |
+| [docs/PAY_WORKERS.md](docs/PAY_WORKERS.md) | How paying a list works, and what stops a wrong or double payment |
 | [docs/USER_TEST.md](docs/USER_TEST.md) | Run a user test |
 | [CRITERIA.md](CRITERIA.md) · [PIPELINE-PROJECT.md](PIPELINE-PROJECT.md) | Follow progress against the bootcamp |
 

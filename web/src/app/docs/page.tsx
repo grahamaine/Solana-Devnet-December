@@ -37,6 +37,7 @@ const DEVELOPERS: [string, string][] = [
   ["Who can create credits, and why", `${REPO}/blob/main/docs/MINT_AUTHORITY.md`],
   ["Mobile money on MTN's test system", `${REPO}/blob/main/docs/MOBILE_MONEY.md`],
   ["How supplier bills are checked and paid once", `${REPO}/blob/main/docs/BILLS.md`],
+  ["Paying a list of workers", `${REPO}/blob/main/docs/PAY_WORKERS.md`],
   ["Credits program on Solana", explorerAddress(CREDITS_PROGRAM_ID)],
   ["Pay receivers program on Solana", explorerAddress(PAY_RECEIVERS_PROGRAM_ID)],
 ];

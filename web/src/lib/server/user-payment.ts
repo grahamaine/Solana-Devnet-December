@@ -16,30 +16,32 @@ const fingerprint = (message: ArrayLike<number>) => createHash("sha256").update(
 
 /**
  * Builds a payment for a user to sign: their dollars to `to`, and a marker named `ref` in the same transaction, so the
- * same `ref` can never be paid twice. `label` lets us count them later. Not signed by us yet.
+ * same `ref` can never be paid twice. `label` lets us count them later. `more` pays other people too, all or none. Not signed by us yet.
  */
 export async function buildUserPayment(
-  sponsorAddress: Address, shop: Shop, p: { user: Address; to: Address; amount: bigint; ref: string; label: Address }
+  sponsorAddress: Address, shop: Shop, p: { user: Address; to: Address; amount: bigint; ref: string; label: Address; more?: { to: Address; amount: bigint }[] }
 ) {
   const [sponsor, user] = [createNoopSigner(sponsorAddress), createNoopSigner(p.user)];
-  const [marker, source, destination, rent, { value: blockhash }] = await Promise.all([
-    markerFor(sponsorAddress, p.ref), usdcAccount(p.user, shop.usdcMint), usdcAccount(p.to, shop.usdcMint),
+  const paid = [{ to: p.to, amount: p.amount }, ...(p.more ?? [])];
+  const [marker, source, destinations, rent, { value: blockhash }] = await Promise.all([
+    markerFor(sponsorAddress, p.ref), usdcAccount(p.user, shop.usdcMint), Promise.all(paid.map((x) => usdcAccount(x.to, shop.usdcMint))),
     serverRpc.getMinimumBalanceForRentExemption(MARKER_SIZE).send(),
     serverRpc.getLatestBlockhash({ commitment: "confirmed" }).send(),
   ]);
-  const transfer = getTransferCheckedInstruction({
-    source, mint: shop.usdcMint, destination, authority: user, amount: p.amount, decimals: shop.usdcDecimals,
-  });
+  const [transfer, ...others] = paid.map((x, i) => getTransferCheckedInstruction({
+    source, mint: shop.usdcMint, destination: destinations[i], authority: user, amount: x.amount, decimals: shop.usdcDecimals,
+  }));
   const tx = compileTransaction(pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(sponsor, m),
     (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
     (m) => appendTransactionMessageInstructions([
       // Already here so that wallets don't add their own and change what we built.
-      getSetComputeUnitLimitInstruction({ units: 60_000 }),
+      getSetComputeUnitLimitInstruction({ units: 50_000 + 10_000 * paid.length }),
       getSetComputeUnitPriceInstruction({ microLamports: 1_000n }),
       leaveMarker(sponsor, marker, p.ref, rent),
       { ...transfer, accounts: [...transfer.accounts, { address: p.label, role: AccountRole.READONLY }] },
+      ...others,
     ], m)
   ));
   return { transaction: getBase64EncodedWireTransaction(tx), payment: fingerprint(tx.messageBytes), expires: blockhash.lastValidBlockHeight.toString() };

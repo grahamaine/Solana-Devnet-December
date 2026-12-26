@@ -26,7 +26,7 @@ export const buildPayment = async (sponsor: Address, shop: Shop, order: Pick<Sen
 
 export type Paid = { paid: Signature } | { expired: boolean };
 /** Only our own payment can leave the marker, so if it is there the dollars arrived. */
-export async function findPayment(sponsor: Address, order: SendOrder): Promise<Paid> {
+export async function findPayment(sponsor: Address, order: Pick<SendOrder, "ref" | "expires">): Promise<Paid> {
   // Height first: if it has passed and the marker still isn't there, it never will be. 20 blocks extra, as servers can lag.
   const height = await serverRpc.getBlockHeight({ commitment: "confirmed" }).send();
   const paid = await findPayout(sponsor, order.ref);
@@ -36,7 +36,7 @@ export async function findPayment(sponsor: Address, order: SendOrder): Promise<P
 export const findRefund = (sponsor: Address, ref: string) => findPayout(sponsor, refundRef(ref));
 
 /** Gives the dollars back, once. */
-export async function refund(sponsor: KeyPairSigner, shop: Shop, order: SendOrder): Promise<Signature> {
+export async function refund(sponsor: KeyPairSigner, shop: Shop, order: Pick<SendOrder, "ref" | "user">, amount: bigint): Promise<Signature> {
   const ref = refundRef(order.ref);
   const [marker, source, destination, rent] = await Promise.all([
     markerFor(sponsor.address, ref), usdcAccount(sponsor.address, shop.usdcMint), usdcAccount(order.user, shop.usdcMint),
@@ -46,7 +46,7 @@ export async function refund(sponsor: KeyPairSigner, shop: Shop, order: SendOrde
     leaveMarker(sponsor, marker, ref, rent),
     await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: sponsor, owner: order.user, mint: shop.usdcMint }),
     getTransferCheckedInstruction({
-      source, mint: shop.usdcMint, destination, authority: sponsor, amount: sendUnits(order.dollars, shop), decimals: shop.usdcDecimals,
+      source, mint: shop.usdcMint, destination, authority: sponsor, amount, decimals: shop.usdcDecimals,
     }),
   ]);
 }
