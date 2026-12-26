@@ -30,9 +30,9 @@ Copied word for word.
 | Done when | Where we are | Evidence |
 |---|---|---|
 | "You've written one paragraph on your app: what it sells, to whom, at what price." | Yes | [README](https://github.com/grahamaine/Solana-Devnet-December/blob/main/README.md) |
-| "Your route returns 402 with a price when called without payment." | Yes, tested on localnet | [docs/X402.md](https://github.com/grahamaine/Solana-Devnet-December/blob/main/docs/X402.md), [test-x402.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/scripts/test-x402.ts) |
-| "Your buyer script pays in devnet USDC and gets the data." | Script written and the payment tested on localnet. **Still needs one run on devnet** | [buyer.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/scripts/buyer.ts) |
-| "You've found the payment on the explorer and can point to the sender, receiver and amount." | After the devnet run above |  |
+| "Your route returns 402 with a price when called without payment." | Yes, on the live site | [docs/X402.md](https://github.com/grahamaine/Solana-Devnet-December/blob/main/docs/X402.md), [test-x402.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/scripts/test-x402.ts) |
+| "Your buyer script pays in devnet USDC and gets the data." | Yes, against the live site on 26 Dec | [the payment](https://explorer.solana.com/tx/3J58xhAnC2LLLp26VvXyJnsC8PdnMy8eFPgayvnokALVWN9zx2q5UTjV6bYGhVaxWdDqZDcZ7uGrwAJ9LDmX19Y7?cluster=devnet), [buyer.ts](https://github.com/grahamaine/Solana-Devnet-December/blob/main/web/scripts/buyer.ts) |
+| "You've found the payment on the explorer and can point to the sender, receiver and amount." | Yes: 0.01 USDC, from the buyer (8.99 to 8.98 USDC) to the credits treasury (2.01 to 2.02 USDC), as printed by the buyer script | [the payment](https://explorer.solana.com/tx/3J58xhAnC2LLLp26VvXyJnsC8PdnMy8eFPgayvnokALVWN9zx2q5UTjV6bYGhVaxWdDqZDcZ7uGrwAJ9LDmX19Y7?cluster=devnet) |
 | "You can explain accounts, token accounts and transactions without notes." | Yours to tick |  |
 | "Your code is on GitHub, with keys kept out of it." | Yes. A gitleaks scan of the history on 26 Dec found nothing | [.gitignore](https://github.com/grahamaine/Solana-Devnet-December/blob/main/.gitignore) |
 
