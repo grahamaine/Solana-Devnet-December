@@ -12,6 +12,7 @@
     "buyer": "tsx scripts/buyer.ts",
     "mtn:setup": "node scripts/mtn-sandbox-setup.mjs",
     "test:mobile-money": "tsx scripts/test-mobile-money.ts",
+    "test:savings": "tsx scripts/test-savings.ts",
     "test:pay-workers": "tsx scripts/test-pay-workers.ts",
     "test:send": "tsx scripts/test-send.ts",
     "test:bills": "tsx scripts/test-bills.ts",

@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 URL=http://127.0.0.1:8899
 CREDITS=6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW
 PAY=7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1
+SAVINGS=Gdken63MYiiAdKt72sjqCAYsteABcEzzCFKJ71swpLPe
 WORK=$(mktemp -d)
 PIDS=()
 trap 'for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait; rm -rf "$WORK"' EXIT
@@ -21,7 +22,7 @@ for port in 8899 3000 4402 4403; do
 done
 solana-keygen new --no-bip39-passphrase --silent -o "$WORK/wallet.json" >/dev/null
 solana-test-validator --reset --quiet --ledger "$WORK/ledger" --mint "$(solana-keygen pubkey "$WORK/wallet.json")" \
-  --bpf-program "$CREDITS" target/deploy/credits.so --bpf-program "$PAY" target/deploy/pay_receivers.so >"$WORK/validator.log" 2>&1 &
+  --bpf-program "$CREDITS" target/deploy/credits.so --bpf-program "$PAY" target/deploy/pay_receivers.so --bpf-program "$SAVINGS" target/deploy/savings_group.so >"$WORK/validator.log" 2>&1 &
 PIDS+=($!)
 wait_for "$URL/health" 60 || { cat "$WORK/validator.log"; exit 1; }
 
@@ -38,6 +39,7 @@ case "${1:-}" in
     npm run attack || { cat "$WORK/web.log"; exit 1; }
     npm run test:x402 || { cat "$WORK/web.log"; exit 1; }
     npm run test:mobile-money || { cat "$WORK/web.log"; exit 1; }
+    npm run test:savings || { cat "$WORK/web.log"; exit 1; }
     npm run test:send || { cat "$WORK/web.log"; exit 1; }
     npm run test:bills || { cat "$WORK/web.log"; exit 1; }
     npm run test:pay-workers || { cat "$WORK/web.log"; exit 1; }

@@ -84,6 +84,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 | Pay per request, for scripts and AI agents | `/api/x402/split` | [X402.md](docs/X402.md) |
 | Top up in Uganda shillings (test) | `/top-up` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md) |
 | Send to a phone in Rwanda or Uganda (test; appears once its MTN keys are set) | `/send` | [MOBILE_MONEY.md](docs/MOBILE_MONEY.md#sending-to-a-phone) |
+| Save with a group: a cash round with no treasurer (appears once its program is on devnet) | `/groups` | [SAVINGS_GROUPS.md](docs/SAVINGS_GROUPS.md) |
 | Pay a supplier's bill in shillings, shared as a WhatsApp link, once you approve it (test; not yet tried on devnet) | `/bills` | [BILLS.md](docs/BILLS.md) |
 | Pay a list of workers in shillings, on MTN phones or accounts, with one approval (test) | `/pay-workers` | [PAY_WORKERS.md](docs/PAY_WORKERS.md) |
 | Collect money for school fees, a wedding or a funeral with one WhatsApp link; people give without an account (test; not yet tried on devnet) | `/collect` | [COLLECTIONS.md](docs/COLLECTIONS.md) |
@@ -94,7 +95,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 
 | Part | Where |
 |---|---|
-| Anchor programs | [`programs/credits`](programs/credits/src/lib.rs), [`programs/pay_receivers`](programs/pay_receivers/src/lib.rs) |
+| Anchor programs | [`programs/credits`](programs/credits/src/lib.rs), [`programs/pay_receivers`](programs/pay_receivers/src/lib.rs), [`programs/savings_group`](programs/savings_group/src/lib.rs) |
 | Token-2022: NonTransferable, on-mint metadata | [`scripts/create-credit-mint.ts`](scripts/create-credit-mint.ts) |
 | CPI into the Token Program and Token-2022 | [`buy_credits.rs`](programs/credits/src/instructions/buy_credits.rs) |
 | PDA as mint authority | [`docs/MINT_AUTHORITY.md`](docs/MINT_AUTHORITY.md) |
@@ -188,6 +189,7 @@ app/verifyPurchase.ts    server-side payment verification
 tests/credits.ts         localnet integration tests
 web/                     the website, the x402 paywall and the buyer script
 docs/MINT_AUTHORITY.md   the week 3 decision, written down
+programs/savings_group/  the savings group program (docs/SAVINGS_GROUPS.md)
 ```
 
 ## Not in this version
@@ -208,6 +210,7 @@ docs/MINT_AUTHORITY.md   the week 3 decision, written down
 | [docs/MINT_AUTHORITY.md](docs/MINT_AUTHORITY.md) | See who can create credits, and why |
 | [docs/X402.md](docs/X402.md) | Pay per request from a script or an AI agent |
 | [docs/MOBILE_MONEY.md](docs/MOBILE_MONEY.md) | Try mobile money on MTN's test system |
+| [docs/SAVINGS_GROUPS.md](docs/SAVINGS_GROUPS.md) | See the savings group rules and limits |
 | [docs/BILLS.md](docs/BILLS.md) | See how supplier bills are checked and paid once |
 | [docs/PAY_WORKERS.md](docs/PAY_WORKERS.md) | How paying a list works, and what stops a wrong or double payment |
 | [docs/COLLECTIONS.md](docs/COLLECTIONS.md) | See how collection links work, and who sees what |
