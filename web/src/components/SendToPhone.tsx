@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Shop } from "@/lib/chain";
 import { deviceStore, pause, post, signBuilt } from "@/lib/client";
 import { explorerTx } from "@/lib/config";
@@ -10,6 +10,7 @@ import { COUNTRIES, type Country, SEND_PACKS, arrives, local, normalizePhone } f
 import { useData } from "@/state/data";
 import { useSession } from "@/state/session";
 import { Card, Note, TestBadge, cls } from "./ui";
+import { InEnglish, useText } from "@/i18n/client";
 
 /** Kept on this device until it's settled, so a reload never loses a payment. */
 type Pending = { order: string; what: string };
@@ -26,6 +27,7 @@ const pick = (on: boolean) =>
   `flex flex-col items-center rounded-2xl border py-3 transition ${on ? "border-[#0af0f5] bg-[#0af0f5]/10" : "border-[#23264a] bg-[#02020c]/80 hover:border-[#0af0f5]/45"}`;
 
 export function SendToPhone({ shop, usdc }: { shop: Shop; usdc: bigint }) {
+  const { t, tr } = useText();
   const { session } = useSession();
   const { refresh } = useData();
   const user = session!.address;
@@ -74,7 +76,7 @@ export function SendToPhone({ shop, usdc }: { shop: Shop; usdc: bigint }) {
     try {
       const { transaction, order } = await post("/api/send", { address: user, phone: to, country, dollars });
       const signed = await signBuilt(session!.signer, transaction);
-      next = { order, what: `${local(arrives(dollars, country), country)} to +${to}` };
+      next = { order, what: t("{amount} to {phone}", { amount: local(arrives(dollars, country), country), phone: `+${to}` }) };
       store.write(key, next); // before it leaves, so it can't be lost
       await post("/api/send/pay", { order, transaction: signed });
       setStep({ at: "waiting", pending: next });
@@ -90,22 +92,22 @@ export function SendToPhone({ shop, usdc }: { shop: Shop; usdc: bigint }) {
 
   if (step.at === "delivered" || step.at === "refunded")
     return (
-      <Card title={step.at === "delivered" ? "Sent" : "Money returned"} right={<TestBadge />}>
+      <Card title={step.at === "delivered" ? t("Sent") : t("Money returned")} right={<TestBadge />}>
         <Note tone={step.at === "delivered" ? "good" : "bad"}>
-          {step.at === "delivered" ? `MTN's test system confirmed ${step.what}.` : `MTN couldn't deliver ${step.what}. Your dollars are back in your account.`}{" "}
-          <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">See receipt</a>
+          {step.at === "delivered" ? t("MTN's test system confirmed {what}.", { what: step.what }) : t("MTN couldn't deliver {what}. Your dollars are back in your account.", { what: step.what })}{" "}
+          <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">{t("See receipt")}</a>
         </Note>
-        <button className={cls.outline} onClick={() => setStep({ at: "form" })}>Send again</button>
+        <button className={cls.outline} onClick={() => setStep({ at: "form" })}>{t("Send again")}</button>
       </Card>
     );
 
   if (step.at === "waiting" || step.at === "stuck")
     return (
-      <Card title="Sending" right={<TestBadge />}>
-        {step.at === "waiting" ? <Note tone="wait">Sending {step.pending.what}. You can leave this page and come back.</Note> : (
+      <Card title={t("Sending")} right={<TestBadge />}>
+        {step.at === "waiting" ? <Note tone="wait">{t("Sending {what}. You can leave this page and come back.", { what: step.pending.what })}</Note> : (
           <>
-            <Note tone="bad">{step.problem}</Note>
-            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>Check again</button>
+            <Note tone="bad">{tr(step.problem)}</Note>
+            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>{t("Check again")}</button>
           </>
         )}
       </Card>
@@ -113,32 +115,32 @@ export function SendToPhone({ shop, usdc }: { shop: Shop; usdc: bigint }) {
 
   const busy = step.at === "paying";
   return (
-    <Card title="Who is it for?" right={<TestBadge />}>
-      <p className="text-sm text-[#aab7c0]">This uses MTN&apos;s test system, so nothing reaches the phone. You pay with your test dollars.</p>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Country">
+    <Card title={t("Who is it for?")} right={<TestBadge />}>
+      <p className="text-sm text-[#aab7c0]">{t("This uses MTN's test system, so nothing reaches the phone. You pay with your test dollars.")}</p>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Country")}>
         {(Object.keys(COUNTRIES) as Country[]).map((c) => (
           <button key={c} aria-pressed={country === c} disabled={busy} onClick={() => setCountry(c)} className={pick(country === c)}>
-            <span className="text-sm font-semibold text-white">{COUNTRIES[c].name}</span>
+            <span className="text-sm font-semibold text-white">{t(COUNTRIES[c].name)}</span>
           </button>
         ))}
       </div>
-      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">Their mobile money number
+      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("Their mobile money number")}
         <input type="tel" inputMode="tel" placeholder={COUNTRIES[country].example} value={phone} disabled={busy} onChange={(e) => setPhone(e.target.value)} className={cls.input} />
       </label>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Amount">
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Amount")}>
         {SEND_PACKS.map((n) => (
           <button key={n} aria-pressed={dollars === n} disabled={busy} onClick={() => setDollars(n)} className={pick(dollars === n)}>
             <span className="text-lg font-semibold text-white">${n}</span>
-            <span className="text-xs text-[#aab7c0]">They get {local(arrives(n, country), country)}</span>
+            <span className="text-xs text-[#aab7c0]">{t("They get {amount}", { amount: local(arrives(n, country), country) })}</span>
           </button>
         ))}
       </div>
-      <p className="text-xs text-[#94a3ad]">You have {usd(usdc, shop.usdcDecimals)}. No extra fees. We cover them.</p>
-      {short && !busy && <Note tone="plain">That&apos;s more than you have. <Link href="/top-up" className={`${cls.link} underline`}>Get test money</Link></Note>}
+      <p className="text-xs text-[#94a3ad]">{t("You have {dollars}. No extra fees. We cover them.", { dollars: usd(usdc, shop.usdcDecimals) })}</p>
+      {short && !busy && <Note tone="plain">{t("That's more than you have.")} <Link href="/top-up" className={`${cls.link} underline`}>{t("Get test money")}</Link></Note>}
       <button className={cls.primary} onClick={send} disabled={busy || !to || short}>
-        {busy ? (session!.kind === "wallet" ? "Confirm in your wallet…" : "One moment…") : `Send $${dollars}`}
+        {busy ? (session!.kind === "wallet" ? t("Confirm in your wallet…") : t("One moment…")) : <>{t("Send {amount}", { amount: `$${dollars}` })}<InEnglish k="Send {amount}" vars={{ amount: `$${dollars}` }} /></>}
       </button>
-      {step.at === "form" && step.problem && <div aria-live="polite"><Note tone={step.problem.cancelled ? "plain" : "bad"}>{step.problem.message}</Note></div>}
+      {step.at === "form" && step.problem && <div aria-live="polite"><Note tone={step.problem.cancelled ? "plain" : "bad"}>{tr(step.problem.message)}</Note></div>}
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 // Shows a plain "you're offline" page when a page can't load. That page is the only thing stored here:
 // balances, payments, sign-in and every other request always go straight to the network.
-const CACHE = "offline-v1"; // change this name whenever offline.html changes
+const CACHE = "offline-v2"; // change this name whenever offline.html changes
 const PAGE = "/offline.html";
 
 self.addEventListener("install", (e) => {

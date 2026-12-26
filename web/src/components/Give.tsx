@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { signature } from "@solana/kit";
 import { type Rpc, type Shop, waitForConfirmation } from "@/lib/chain";
 import { type Collection, GIFT_PACKS, MAX_GIFT_UGX, MIN_GIFT_UGX, giftCode, readShillings } from "@/lib/collections";
@@ -14,6 +14,7 @@ import { useSession } from "@/state/session";
 import { SignIn } from "./SignIn";
 import { WhatsAppButton } from "./ShareLink";
 import { Card, Note, TestBadge, cls } from "./ui";
+import { InEnglish, useText } from "@/i18n/client";
 
 /** Kept on this device until it's settled, so a reload never loses a payment. */
 type Pending = { order: string; ugx: number };
@@ -29,11 +30,14 @@ type Step =
 const pick = (on: boolean) =>
   `min-h-12 rounded-xl border px-2 text-sm font-medium transition ${on ? "border-[#0af0f5] bg-[#0af0f5]/10 text-white" : "border-[#23264a] bg-[#02020c]/80 text-[#d5dde2] hover:border-[#0af0f5]/45"}`;
 
+const ONLY_GIVE = "Only give if you know who sent you this link. Money goes straight to {by} and can't be called back.";
+
 /** Did it land? Throws only if the network says it failed. */
 const landed = (rpc: Rpc, sig: string) =>
   waitForConfirmation(rpc, signature(sig)).then(() => true).catch((e) => { if (e.message === "PAYMENT_FAILED") throw e; return false; });
 
 export function Give({ c, code, stopped, onGiven }: { c: Collection; code: string; stopped: boolean; onGiven: () => void }) {
+  const { t, rich, tr } = useText();
   const { status, shop, rpc, mobileMoney } = useData();
   const key = `gift:${c.ref}`;
   const [step, setStep] = useState<Step>({ at: "form" });
@@ -76,34 +80,34 @@ export function Give({ c, code, stopped, onGiven }: { c: Collection; code: strin
 
   if (step.at === "given")
     return (
-      <Card title={step.sure ? "Thank you" : "Almost there"} right={<TestBadge />}>
+      <Card title={step.sure ? t("Thank you") : t("Almost there")} right={<TestBadge />}>
         <Note tone={step.sure ? "good" : "wait"}>
-          {step.sure ? `Your ${ugx(step.ugx)} reached ${c.by}.` : `Your ${ugx(step.ugx)} was sent, but the network is slow to confirm it. Check the receipt before giving again.`}{" "}
-          <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">See receipt</a>
+          {step.sure ? t("Your {amount} reached {by}.", { amount: ugx(step.ugx), by: c.by }) : t("Your {amount} was sent, but the network is slow to confirm it. Check the receipt before giving again.", { amount: ugx(step.ugx) })}{" "}
+          <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">{t("See receipt")}</a>
         </Note>
-        <p className="text-sm text-[#aab7c0]">Your name isn&apos;t shown anywhere. If you&apos;d like {c.by} to know it was you, send them your code: <strong className="text-white">{giftCode(step.signature)}</strong></p>
-        <WhatsAppButton message={`I gave ${ugx(step.ugx)} for ${c.title}. My code is ${giftCode(step.signature)}. (Practice version, no real money.)`}>Tell them on WhatsApp</WhatsAppButton>
-        {!stopped && <button className={cls.outline} onClick={() => setStep({ at: "form" })}>Give again</button>}
+        <p className="text-sm text-[#aab7c0]">{rich("Your name isn't shown anywhere. If you'd like {by} to know it was you, send them your code: <b>{code}</b>", { b: (x) => <strong className="text-white">{x}</strong> }, { by: c.by, code: giftCode(step.signature) })}</p>
+        <WhatsAppButton message={t("I gave {amount} for {title}. My code is {code}. (Practice version, no real money.)", { amount: ugx(step.ugx), title: c.title, code: giftCode(step.signature) })}>{t("Tell them on WhatsApp")}</WhatsAppButton>
+        {!stopped && <button className={cls.outline} onClick={() => setStep({ at: "form" })}>{t("Give again")}</button>}
       </Card>
     );
 
   if (step.at === "waiting" || step.at === "stuck")
     return (
-      <Card title="Mobile money" right={<TestBadge />}>
-        {step.at === "waiting" ? <Note tone="wait">Waiting for {ugx(step.pending.ugx)} from mobile money. Keep this page open, or come back to it on this phone.</Note> : (
+      <Card title={t("Mobile money")} right={<TestBadge />}>
+        {step.at === "waiting" ? <Note tone="wait">{t("Waiting for {amount} from mobile money. Keep this page open, or come back to it on this phone.", { amount: ugx(step.pending.ugx) })}</Note> : (
           <>
-            <Note tone="bad">{step.problem}</Note>
-            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>Check again</button>
-            <button className={cls.link} onClick={() => settle({ at: "form" })}>Forget this payment and start over</button>
+            <Note tone="bad">{tr(step.problem)}</Note>
+            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>{t("Check again")}</button>
+            <button className={cls.link} onClick={() => settle({ at: "form" })}>{t("Forget this payment and start over")}</button>
           </>
         )}
       </Card>
     );
 
   if (stopped) return null;
-  if (status === "closed") return <Note tone="plain">Giving isn&apos;t switched on yet.</Note>;
-  if (status === "error") return <Note tone="bad">We can&apos;t reach the network right now. Please reload in a moment.</Note>;
-  if (!shop || !rpc) return <Note tone="wait">Loading…</Note>;
+  if (status === "closed") return <Note tone="plain">{t("Giving isn't switched on yet.")}</Note>;
+  if (status === "error") return <Note tone="bad">{t("We can't reach the network right now. Please reload in a moment.")}</Note>;
+  if (!shop || !rpc) return <Note tone="wait">{t("Loading…")}</Note>;
 
   const byPhone = mobileMoney && way === "phone";
   const n = readShillings(amount);
@@ -122,39 +126,39 @@ export function Give({ c, code, stopped, onGiven }: { c: Collection; code: strin
   };
 
   return (
-    <Card title="Give" right={<TestBadge />}>
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Amount in shillings">
+    <Card title={t("Give")} right={<TestBadge />}>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("Amount in shillings")}>
         {GIFT_PACKS.map((p) => (
           <button key={p} aria-pressed={n === p} disabled={busy} onClick={() => setAmount(String(p))} className={pick(n === p)}>{p.toLocaleString("en-US")}</button>
         ))}
       </div>
-      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">Amount in shillings
+      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("Amount in shillings")}
         <input inputMode="numeric" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} className={cls.input} />
-        <span className="text-xs text-[#94a3ad]">{fits ? `About ${usd(ugxToUsdc(n, shop.usdcDecimals), shop.usdcDecimals)}` : `From ${ugx(MIN_GIFT_UGX)} to ${ugx(most)}`}</span>
+        <span className="text-xs text-[#94a3ad]">{fits ? t("About {dollars}", { dollars: usd(ugxToUsdc(n, shop.usdcDecimals), shop.usdcDecimals) }) : t("From {low} to {high}", { low: ugx(MIN_GIFT_UGX), high: ugx(most) })}</span>
       </label>
       {mobileMoney && (
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="How to pay">
-          <button aria-pressed={byPhone} disabled={busy} onClick={() => setWay("phone")} className={pick(byPhone)}>Mobile money</button>
-          <button aria-pressed={!byPhone} disabled={busy} onClick={() => setWay("balance")} className={pick(!byPhone)}>My balance</button>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("How to pay")}>
+          <button aria-pressed={byPhone} disabled={busy} onClick={() => setWay("phone")} className={pick(byPhone)}>{t("Mobile money")}</button>
+          <button aria-pressed={!byPhone} disabled={busy} onClick={() => setWay("balance")} className={pick(!byPhone)}>{t("My balance")}</button>
         </div>
       )}
       {byPhone ? (
         <>
-          <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">Your mobile money number
+          <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("Your mobile money number")}
             <input type="tel" inputMode="tel" autoComplete="tel" placeholder="0772 123 456" value={phone} disabled={busy} onChange={(e) => setPhone(e.target.value)} className={cls.input} />
           </label>
-          <p className="text-xs text-[#94a3ad]">No account needed. This is MTN&apos;s test system: no shillings leave your phone and no prompt arrives. We send your number to MTN and don&apos;t keep it.</p>
-          <button className={cls.primary} onClick={byMobileMoney} disabled={busy || !fits || !normalizePhone(phone)}>{busy ? "One moment…" : fits ? `Give ${ugx(n)}` : "Give"}</button>
+          <p className="text-xs text-[#94a3ad]">{t("No account needed. This is MTN's test system: no shillings leave your phone and no prompt arrives. We send your number to MTN and don't keep it.")}</p>
+          <button className={cls.primary} onClick={byMobileMoney} disabled={busy || !fits || !normalizePhone(phone)}>{busy ? t("One moment…") : fits ? t("Give {amount}", { amount: ugx(n) }) : t("Give")}</button>
         </>
       ) : <FromBalance code={code} amount={fits ? n : null} shop={shop} rpc={rpc} busy={busy} setStep={setStep} onGiven={given} />}
       {step.at === "form" && step.problem && (
         <div aria-live="polite">
           <Note tone={step.problem.cancelled ? "plain" : "bad"}>
-            {step.problem.message}{step.problem.action === "top-up" && <> <Link href="/top-up" className="underline">Get test money</Link></>}
+            {tr(step.problem.message)}{step.problem.action === "top-up" && <> <Link href="/top-up" className="underline">{t("Get test money")}</Link></>}
           </Note>
         </div>
       )}
-      <p className="text-xs text-[#94a3ad]">Only give if you know who sent you this link. Money goes straight to {c.by} and can&apos;t be called back.</p>
+      <p className="text-xs text-[#94a3ad]">{t(ONLY_GIVE, { by: c.by })}<InEnglish k={ONLY_GIVE} vars={{ by: c.by }} /></p>
     </Card>
   );
 }
@@ -163,9 +167,10 @@ function FromBalance({ code, amount, shop, rpc, busy, setStep, onGiven }: {
   code: string; amount: number | null; shop: Shop; rpc: Rpc; busy: boolean;
   setStep: (s: Step) => void; onGiven: (g: { ugx: number; signature: string; sure: boolean }) => void;
 }) {
+  const { t } = useText();
   const { session } = useSession();
   const { balances, refresh } = useData();
-  if (!session) return <SignIn title="Sign in to use your balance" />;
+  if (!session) return <SignIn title={t("Sign in to use your balance")} />;
 
   const give = async () => {
     if (!amount) return;
@@ -179,9 +184,9 @@ function FromBalance({ code, amount, shop, rpc, busy, setStep, onGiven }: {
   };
   return (
     <>
-      <p className="text-xs text-[#94a3ad]">{balances ? <>You have {usd(balances.usdc, shop.usdcDecimals)} in test dollars. </> : null}No extra fees. We cover them. The public record shows your account number, not your name.</p>
+      <p className="text-xs text-[#94a3ad]">{balances ? <>{t("You have {dollars} in test dollars.", { dollars: usd(balances.usdc, shop.usdcDecimals) })}</> : null}{t("No extra fees. We cover them. The public record shows your account number, not your name.")}</p>
       <button className={cls.primary} onClick={give} disabled={busy || !amount || !balances}>
-        {busy ? (session.kind === "wallet" ? "Confirm in your wallet…" : "One moment…") : amount ? `Give ${ugx(amount)}` : "Give"}
+        {busy ? (session.kind === "wallet" ? t("Confirm in your wallet…") : t("One moment…")) : amount ? t("Give {amount}", { amount: ugx(amount) }) : t("Give")}
       </button>
     </>
   );

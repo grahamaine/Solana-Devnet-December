@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant light (:root[data-light] &);
 
 /* Universal Pay layout, coloured from the SolanaSpender banner: near-black
    canvas over its paint, dark glass cards, purple-to-cyan CTAs, Playfair headlines. */
@@ -38,6 +39,13 @@ body {
 }
 
 :where(a, button, input, summary):focus-visible { outline: 2px solid #0af0f5; outline-offset: 2px; }
+
+/* "Use less data" (state/light.ts): the phone's own fonts, no art, no glow, nothing moving. */
+:root[data-light] :is(body, .font-display) { font-family: system-ui, sans-serif; }
+:root[data-light] .font-mono, :root[data-light] code { font-family: monospace; }
+:root[data-light] .brand-art { background: none; }
+:root[data-light] * { backdrop-filter: none !important; }
+:root[data-light] :is(.rise-in, .aurora-blob-a, .aurora-blob-b, .aurora-grid, .btn-shine::after) { animation: none; }
 
 /* ---- Motion (from Universal Pay) ---------------------------------------- */
 @keyframes rise-in {

@@ -13,6 +13,7 @@ import { useSession } from "@/state/session";
 import { useMove } from "@/state/useMove";
 import { MoveStatus } from "./MoveStatus";
 import { Card, Note, TestBadge, cls } from "./ui";
+import { useText } from "@/i18n/client";
 
 /** Kept on this device until it's settled, so a reload never loses a payment. */
 type Pending = { order: string; ugx: number };
@@ -25,6 +26,7 @@ type Step =
   | { at: "paid"; ugx: number; signature: string };
 
 export function MobileMoney({ shop }: { shop: Shop }) {
+  const { t, tr } = useText();
   const { session } = useSession();
   const { rpc, refresh } = useData();
   const user = session!.address;
@@ -83,31 +85,31 @@ export function MobileMoney({ shop }: { shop: Shop }) {
 
   if (step.at === "paid")
     return (
-      <Card title="Mobile money">
+      <Card title={t("Mobile money")}>
         {move.state.step !== "done" && (
           <>
             <Note tone="good">
-              {ugx(step.ugx)} received. {usd(dollars(step.ugx), shop.usdcDecimals)} is in your account.{" "}
-              <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">See receipt</a>
+              {t("{amount} received. {dollars} is in your account.", { amount: ugx(step.ugx), dollars: usd(dollars(step.ugx), shop.usdcDecimals) })}{" "}
+              <a className="whitespace-nowrap font-medium underline underline-offset-2" href={explorerTx(step.signature)} target="_blank" rel="noreferrer">{t("See receipt")}</a>
             </Note>
             <button className={cls.primary} disabled={move.busy || shop.paused}
               onClick={() => move.run((payer, buyer) => topUpInstruction(shop, payer, buyer, dollars(step.ugx), creditsFor(step.ugx)))}>
-              {move.busy ? "One moment…" : `Turn it into ${credits(step.ugx)} credits`}
+              {move.busy ? t("One moment…") : t("Turn it into {credits} credits", { credits: credits(step.ugx) })}
             </button>
           </>
         )}
-        <MoveStatus state={move.state} done={`${credits(step.ugx)} credits added.`} />
+        <MoveStatus state={move.state} done={t("{credits} credits added.", { credits: credits(step.ugx) })} />
       </Card>
     );
 
   if (step.at === "waiting" || step.at === "stuck")
     return (
-      <Card title="Mobile money">
-        {step.at === "waiting" ? <Note tone="wait">Waiting for {ugx(step.pending.ugx)} from mobile money. You can leave this page and come back.</Note> : (
+      <Card title={t("Mobile money")}>
+        {step.at === "waiting" ? <Note tone="wait">{t("Waiting for {amount} from mobile money. You can leave this page and come back.", { amount: ugx(step.pending.ugx) })}</Note> : (
           <>
-            <Note tone="bad">{step.problem}</Note>
-            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>Check again</button>
-            <button className={cls.link} onClick={() => settle({ at: "form" })}>Forget this payment and start over</button>
+            <Note tone="bad">{tr(step.problem)}</Note>
+            <button className={cls.outline} onClick={() => setStep({ at: "waiting", pending: step.pending })}>{t("Check again")}</button>
+            <button className={cls.link} onClick={() => settle({ at: "form" })}>{t("Forget this payment and start over")}</button>
           </>
         )}
       </Card>
@@ -115,22 +117,22 @@ export function MobileMoney({ shop }: { shop: Shop }) {
 
   const busy = step.at === "asking";
   return (
-    <Card title="Pay with mobile money" right={<TestBadge />}>
-      <p className="text-sm text-[#aab7c0]">This uses MTN&apos;s test system. No real shillings leave your phone, and you won&apos;t get a prompt: it approves by itself.</p>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Amount in shillings">
+    <Card title={t("Pay with mobile money")} right={<TestBadge />}>
+      <p className="text-sm text-[#aab7c0]">{t("This uses MTN's test system. No real shillings leave your phone, and you won't get a prompt: it approves by itself.")}</p>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Amount in shillings")}>
         {UGX_PACKS.map((n) => (
           <button key={n} aria-pressed={amount === n} disabled={busy} onClick={() => setAmount(n)}
             className={`flex flex-col items-center rounded-2xl border py-3 transition ${amount === n ? "border-[#0af0f5] bg-[#0af0f5]/10" : "border-[#23264a] bg-[#02020c]/80 hover:border-[#0af0f5]/45"}`}>
             <span className="text-lg font-semibold text-white">{ugx(n)}</span>
-            <span className="text-xs text-[#aab7c0]">{credits(n)} credits</span>
+            <span className="text-xs text-[#aab7c0]">{t("{credits} credits", { credits: credits(n) })}</span>
           </button>
         ))}
       </div>
-      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">Mobile money number
+      <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("Mobile money number")}
         <input type="tel" inputMode="tel" autoComplete="tel" placeholder="0772 123 456" value={phone} disabled={busy} onChange={(e) => setPhone(e.target.value)} className={cls.input} />
       </label>
-      <button className={cls.primary} onClick={ask} disabled={busy || !normalizePhone(phone) || shop.paused}>{busy ? "One moment…" : `Pay ${ugx(amount)}`}</button>
-      {step.at === "form" && step.problem && <div aria-live="polite"><Note tone="bad">{step.problem}</Note></div>}
+      <button className={cls.primary} onClick={ask} disabled={busy || !normalizePhone(phone) || shop.paused}>{busy ? t("One moment…") : t("Pay {amount}", { amount: ugx(amount) })}</button>
+      {step.at === "form" && step.problem && <div aria-live="polite"><Note tone="bad">{tr(step.problem)}</Note></div>}
     </Card>
   );
 }

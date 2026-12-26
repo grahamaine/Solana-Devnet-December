@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Shop } from "@/lib/chain";
 import { deviceStore, pause, signBuilt } from "@/lib/client";
 import { explorerTx } from "@/lib/config";
@@ -13,6 +13,8 @@ import {
 import { useData } from "@/state/data";
 import { useSession } from "@/state/session";
 import { Card, Note, TestBadge, cls } from "./ui";
+import { InEnglish, useText } from "@/i18n/client";
+import { LANGUAGES } from "@/i18n/languages";
 
 type Person = { name: string; to: string; ugx: number; status: PersonStatus };
 /** A list that was sent. Kept on this device from before it leaves, so a reload never loses it. */
@@ -25,12 +27,21 @@ const KEEP = 12;
 const finished = (r: Run) => !!r.signature && r.people.every((p) => p.status !== "waiting");
 
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
-const dayName = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const newDraft = (): Draft => ({ rows: [emptyRow(), emptyRow()], day: today(), note: "" });
-const showTo = (to: string) => (isPhone(to) ? to.replace(/^256(\d{3})(\d{3})(\d{3})$/, "0$1 $2 $3") : `Account ${shortAddr(to)}`);
-const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+const showPhone = (to: string) => to.replace(/^256(\d{3})(\d{3})(\d{3})$/, "0$1 $2 $3");
 const kept = (r: Run) => r.people.filter((p) => p.status !== "returned");
 const sum = (l: { ugx: number }[]) => l.reduce((a, p) => a + p.ugx, 0);
+
+/** Text for this page, with the pieces it says again and again. */
+function useWords() {
+  const { lang, t, tr } = useText();
+  return {
+    t, tr,
+    dayName: (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(LANGUAGES[lang].locale ?? "en-GB", { day: "numeric", month: "short", year: "numeric" }),
+    showTo: (to: string) => (isPhone(to) ? showPhone(to) : t("Account {account}", { account: shortAddr(to) })),
+    people: (n: number) => (n === 1 ? t("1 person") : t("{n} people", { n })),
+  };
+}
 
 const post = async (path: string, body: unknown) => {
   const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -46,6 +57,7 @@ export function PayWorkers({ shop, usdc }: { shop: Shop; usdc: bigint }) {
 }
 
 function Lists({ shop, usdc, user }: { shop: Shop; usdc: bigint; user: string }) {
+  const { t, tr, dayName, showTo, people } = useWords();
   const { session } = useSession();
   const { refresh } = useData();
   const [draft, setDraft] = useState<Draft>(newDraft);
@@ -126,7 +138,7 @@ function Lists({ shop, usdc, user }: { shop: Shop; usdc: bigint; user: string })
         onGone={() => { forget(shown.ref); setProblem({ message: "That payment didn't go through in time. Nobody was paid and nothing was charged." }); }}
         onBack={() => { update({ ...shown, already: undefined }); setOpen(null); }}
         onRetry={(missed) => {
-          edit({ rows: missed.map((p) => ({ name: p.name, to: isPhone(p.to) ? showTo(p.to) : p.to, amount: p.ugx.toLocaleString("en-US") })), day: shown.day, note: nextNote(shown.note) });
+          edit({ rows: missed.map((p) => ({ name: p.name, to: isPhone(p.to) ? showPhone(p.to) : p.to, amount: p.ugx.toLocaleString("en-US") })), day: shown.day, note: nextNote(shown.note) });
           setOpen(null);
         }}
       />
@@ -149,15 +161,15 @@ function Lists({ shop, usdc, user }: { shop: Shop; usdc: bigint; user: string })
   return (
     <>
       <ListForm draft={draft} user={user} unknown={unknown} onEdit={edit} next={() => { setStep("check"); setProblem(null); }} ready={!("problem" in list)} why={"problem" in list ? list.problem : null} />
-      {problem && <div aria-live="polite"><Note tone={problem.cancelled ? "plain" : "bad"}>{problem.message}</Note></div>}
+      {problem && <div aria-live="polite"><Note tone={problem.cancelled ? "plain" : "bad"}>{tr(problem.message)}</Note></div>}
       {runs.length > 0 && (
-        <Card title="Lists you've paid">
+        <Card title={t("Lists you've paid")}>
           <ul className="divide-y divide-[#23264a]">
             {runs.map((r) => (
               <li key={r.ref}>
                 <button className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-sm" onClick={() => setOpen(r.ref)}>
                   <span className="min-w-0"><span className="text-white">{dayName(r.day)}</span>{r.note && <span className="block truncate text-xs text-[#aab7c0]">{r.note}</span>}</span>
-                  <span className="shrink-0 text-right text-[#d5dde2]">{ugx(sum(kept(r)))}<span className="block text-xs text-[#94a3ad]">{!finished(r) ? "Not finished" : kept(r).length < r.people.length ? `${kept(r).length} of ${r.people.length} paid` : people(r.people.length)}</span></span>
+                  <span className="shrink-0 text-right text-[#d5dde2]">{ugx(sum(kept(r)))}<span className="block text-xs text-[#94a3ad]">{!finished(r) ? t("Not finished") : kept(r).length < r.people.length ? t("{n} of {total} paid", { n: kept(r).length, total: r.people.length }) : people(r.people.length)}</span></span>
                 </button>
               </li>
             ))}
@@ -171,6 +183,7 @@ function Lists({ shop, usdc, user }: { shop: Shop; usdc: bigint; user: string })
 function ListForm({ draft, user, unknown, onEdit, next, ready, why }: {
   draft: Draft; user: string; unknown: string[]; onEdit: (d: Draft) => void; next: () => void; ready: boolean; why: string | null;
 }) {
+  const { t, tr, people } = useWords();
   const [pasting, setPasting] = useState<string | null>(null);
   const [typing, setTyping] = useState<number | null>(null); // the line being typed: don't complain about it yet
   const { rows } = draft;
@@ -187,14 +200,14 @@ function ListForm({ draft, user, unknown, onEdit, next, ready, why }: {
   };
 
   return (
-    <Card title="Who are you paying?" right={<TestBadge />}>
-      <p className="text-sm text-[#aab7c0]">This uses MTN&apos;s test system, so no phone is really paid. You pay with your test dollars.</p>
+    <Card title={t("Who are you paying?")} right={<TestBadge />}>
+      <p className="text-sm text-[#aab7c0]">{t("This uses MTN's test system, so no phone is really paid. You pay with your test dollars.")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">Day worked
+        <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("Day worked")}
           <input type="date" value={draft.day} onChange={(e) => onEdit({ ...draft, day: e.target.value })} className={cls.input} />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">What for (optional)
-          <input value={draft.note} maxLength={40} placeholder="Weeding" onChange={(e) => onEdit({ ...draft, note: e.target.value })} className={cls.input} />
+        <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("What for (optional)")}
+          <input value={draft.note} maxLength={40} placeholder={t("Weeding")} onChange={(e) => onEdit({ ...draft, note: e.target.value })} className={cls.input} />
         </label>
       </div>
       <ol className="flex flex-col gap-3">
@@ -206,78 +219,81 @@ function ListForm({ draft, user, unknown, onEdit, next, ready, why }: {
             <li key={i} className="flex flex-col gap-2 rounded-2xl border border-[#23264a] bg-[#02020c]/50 p-3" onFocus={() => setTyping(i)} onBlur={() => setTyping(null)}>
               <div className="flex items-center gap-2">
                 <span className="w-5 shrink-0 text-xs text-[#94a3ad]">{i + 1}</span>
-                <input aria-label={`Name, line ${i + 1}`} placeholder="Name" maxLength={40} value={r.name} onChange={(e) => setRow(i, { name: e.target.value })} className={`${cls.input} flex-1`} />
-                {rows.length > 1 && <button className={`${cls.secondary} min-h-11`} aria-label={`Remove line ${i + 1}`} onClick={() => onEdit({ ...draft, rows: rows.filter((_, j) => j !== i) })}>Remove</button>}
+                <input aria-label={t("Name, line {n}", { n: i + 1 })} placeholder={t("Name")} maxLength={40} value={r.name} onChange={(e) => setRow(i, { name: e.target.value })} className={`${cls.input} flex-1`} />
+                {rows.length > 1 && <button className={`${cls.secondary} min-h-11`} aria-label={t("Remove line {n}", { n: i + 1 })} onClick={() => onEdit({ ...draft, rows: rows.filter((_, j) => j !== i) })}>{t("Remove")}</button>}
               </div>
               <div className="flex gap-2 pl-7">
-                <input aria-label={`Phone or account, line ${i + 1}`} placeholder="0772 123 456" value={r.to} onChange={(e) => setRow(i, { to: e.target.value })} className={`${cls.input} flex-[3]`} />
-                <input aria-label={`Shillings, line ${i + 1}`} inputMode="numeric" placeholder="15,000" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} className={`${cls.input} flex-[2] text-right`} />
+                <input aria-label={t("Phone or account, line {n}", { n: i + 1 })} placeholder="0772 123 456" value={r.to} onChange={(e) => setRow(i, { to: e.target.value })} className={`${cls.input} flex-[3]`} />
+                <input aria-label={t("Shillings, line {n}", { n: i + 1 })} inputMode="numeric" placeholder="15,000" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} className={`${cls.input} flex-[2] text-right`} />
               </div>
-              {complain && <p className="pl-7 text-xs text-amber-200">{wrong}</p>}
+              {complain && <p className="pl-7 text-xs text-amber-200">{tr(wrong)}</p>}
             </li>
           );
         })}
       </ol>
       <div className="flex flex-wrap gap-x-5 gap-y-1">
-        {rows.length < MAX_PEOPLE && <button className={`${cls.link} py-2`} onClick={() => onEdit({ ...draft, rows: [...rows, emptyRow()] })}>+ Add a person</button>}
-        {pasting === null && <button className={`${cls.link} py-2`} onClick={() => setPasting("")}>Paste a list</button>}
-        {used.length > 1 && firstAmount && <button className={`${cls.link} py-2`} onClick={() => onEdit({ ...draft, rows: used.map((r) => ({ ...r, amount: firstAmount })) })}>Pay everyone {firstAmount}</button>}
-        {used.length > 0 && <button className={`${cls.link} py-2`} onClick={() => onEdit(newDraft())}>Clear</button>}
+        {rows.length < MAX_PEOPLE && <button className={`${cls.link} py-2`} onClick={() => onEdit({ ...draft, rows: [...rows, emptyRow()] })}>{t("+ Add a person")}</button>}
+        {pasting === null && <button className={`${cls.link} py-2`} onClick={() => setPasting("")}>{t("Paste a list")}</button>}
+        {used.length > 1 && firstAmount && <button className={`${cls.link} py-2`} onClick={() => onEdit({ ...draft, rows: used.map((r) => ({ ...r, amount: firstAmount })) })}>{t("Pay everyone {amount}", { amount: firstAmount })}</button>}
+        {used.length > 0 && <button className={`${cls.link} py-2`} onClick={() => onEdit(newDraft())}>{t("Clear")}</button>}
       </div>
       {pasting !== null && (
         <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">One person on each line: name, phone, shillings
+          <label className="flex flex-col gap-1.5 text-sm text-[#aab7c0]">{t("One person on each line: name, phone, shillings")}
             <textarea rows={5} autoFocus value={pasting} onChange={(e) => setPasting(e.target.value)} placeholder={"Okello 0772 123 456 15,000\nNakato 0782 555 010 12,000"} className={cls.input} />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <button className={cls.outline} onClick={() => setPasting(null)}>Cancel</button>
-            <button className={cls.outline} disabled={!pasting.trim()} onClick={addPasted}>Add to the list</button>
+            <button className={cls.outline} onClick={() => setPasting(null)}>{t("Cancel")}</button>
+            <button className={cls.outline} disabled={!pasting.trim()} onClick={addPasted}>{t("Add to the list")}</button>
           </div>
-          {used.length + readPasted(pasting).length > MAX_PEOPLE && <p className="text-xs text-amber-200">Only the first {MAX_PEOPLE} people fit. Pay the rest as a second list.</p>}
+          {used.length + readPasted(pasting).length > MAX_PEOPLE && <p className="text-xs text-amber-200">{t("Only the first {n} people fit. Pay the rest as a second list.", { n: MAX_PEOPLE })}</p>}
         </div>
       )}
       <p className="flex items-center justify-between border-t border-[#23264a] pt-3 text-sm text-[#aab7c0]">{people(used.length)} <strong className="text-lg text-white">{ugx(total)}</strong></p>
-      <button className={cls.primary} disabled={!ready} onClick={next}>Check the list</button>
-      {!ready && used.length > 0 && <p className="text-center text-sm text-[#aab7c0]">{problems.some(Boolean) ? "Fix the lines above to continue." : why}</p>}
-      <p className="text-xs text-[#94a3ad]">Your list and the names stay on this device. Nobody is paid until you approve the next screen.</p>
+      <button className={cls.primary} disabled={!ready} onClick={next}>{t("Check the list")}</button>
+      {!ready && used.length > 0 && <p className="text-center text-sm text-[#aab7c0]">{problems.some(Boolean) ? t("Fix the lines above to continue.") : why && tr(why)}</p>}
+      <p className="text-xs text-[#94a3ad]">{t("Your list and the names stay on this device. Nobody is paid until you approve the next screen.")}</p>
     </Card>
   );
 }
+
+const PAID_BEFORE = "You've already paid {names} for {day}. Tick this if you mean to pay them again.";
 
 function CheckCard({ list, names, total, shop, usdc, paidBefore, busy, wallet, problem, onBack, onPay }: {
   list: { day: string; note: string; people: { to: string; ugx: number }[] }; names: string[]; total: bigint; shop: Shop; usdc: bigint;
   paidBefore: string[]; busy: boolean; wallet: boolean; problem: Problem | null; onBack: () => void; onPay: () => void;
 }) {
+  const { t, tr, dayName, showTo, people } = useWords();
   const [again, setAgain] = useState(false);
   const short = usdc < total;
   return (
-    <Card title="Is this right?" right={<TestBadge />}>
-      <p className="text-sm text-[#aab7c0]">For {dayName(list.day)}{list.note && `, ${list.note}`}. Read each number back to the person if you can.</p>
+    <Card title={t("Is this right?")} right={<TestBadge />}>
+      <p className="text-sm text-[#aab7c0]">{t("For {what}. Read each number back to the person if you can.", { what: `${dayName(list.day)}${list.note && `, ${list.note}`}` })}</p>
       <ul className="divide-y divide-[#23264a]">
         {list.people.map((p, i) => (
           <li key={p.to} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="min-w-0"><span className="block truncate text-white">{names[i] || "No name"}</span><span className="break-all text-sm text-[#aab7c0]">{isPhone(p.to) ? showTo(p.to) : p.to}</span></span>
+            <span className="min-w-0"><span className="block truncate text-white">{names[i] || t("No name")}</span><span className="break-all text-sm text-[#aab7c0]">{isPhone(p.to) ? showTo(p.to) : p.to}</span></span>
             <strong className="shrink-0 text-white">{ugx(p.ugx)}</strong>
           </li>
         ))}
       </ul>
       <p className="flex items-center justify-between border-t border-[#23264a] pt-3 text-sm text-[#aab7c0]">
-        <span>Total for {people(list.people.length)}</span>
-        <span className="text-right"><strong className="block text-lg text-white">{ugx(sum(list.people))}</strong>{usd(total, shop.usdcDecimals)} of your {usd(usdc, shop.usdcDecimals)}</span>
+        <span>{t("Total for {people}", { people: people(list.people.length) })}</span>
+        <span className="text-right"><strong className="block text-lg text-white">{ugx(sum(list.people))}</strong>{t("{dollars} of your {balance}", { dollars: usd(total, shop.usdcDecimals), balance: usd(usdc, shop.usdcDecimals) })}</span>
       </p>
       {paidBefore.length > 0 && (
         <label className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-3 text-sm text-amber-200">
           <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={again} disabled={busy} onChange={(e) => setAgain(e.target.checked)} />
-          <span>You&apos;ve already paid {paidBefore.join(", ")} for {dayName(list.day)}. Tick this if you mean to pay them again.</span>
+          <span>{t(PAID_BEFORE, { names: paidBefore.join(", "), day: dayName(list.day) })}<InEnglish k={PAID_BEFORE} vars={{ names: paidBefore.join(", "), day: dayName(list.day) }} /></span>
         </label>
       )}
-      {short && !busy && <Note tone="plain">That&apos;s more than you have. <Link href="/top-up" className={`${cls.link} underline`}>Get test money</Link></Note>}
+      {short && !busy && <Note tone="plain">{t("That's more than you have.")} <Link href="/top-up" className={`${cls.link} underline`}>{t("Get test money")}</Link></Note>}
       {/* Stays on when short: a list already paid from another phone opens here at no cost, and the server refuses the rest. */}
       <button className={cls.primary} disabled={busy || (paidBefore.length > 0 && !again)} onClick={onPay}>
-        {busy ? (wallet ? "Confirm in your wallet…" : "One moment…") : `Pay ${people(list.people.length)}`}
+        {busy ? (wallet ? t("Confirm in your wallet…") : t("One moment…")) : <>{t("Pay {people}", { people: people(list.people.length) })}<InEnglish k={list.people.length === 1 ? "Pay 1 person" : "Pay {n} people"} vars={{ n: list.people.length }} /></>}
       </button>
-      <button className={cls.outline} disabled={busy} onClick={onBack}>Change the list</button>
-      {problem && !busy && <div aria-live="polite"><Note tone={problem.cancelled ? "plain" : "bad"}>{problem.message}</Note></div>}
+      <button className={cls.outline} disabled={busy} onClick={onBack}>{t("Change the list")}</button>
+      {problem && !busy && <div aria-live="polite"><Note tone={problem.cancelled ? "plain" : "bad"}>{tr(problem.message)}</Note></div>}
     </Card>
   );
 }
@@ -291,6 +307,7 @@ const STATUS: Record<PersonStatus, { text: string; tone: string }> = {
 function RunCard({ run, onUpdate, onSettled, onGone, onBack, onRetry }: {
   run: Run; onUpdate: (r: Run) => void; onSettled: () => void; onGone: () => void; onBack: () => void; onRetry: (missed: Person[]) => void;
 }) {
+  const { t, tr, dayName, showTo } = useWords();
   const [stuck, setStuck] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const now = useRef({ run, onUpdate, onSettled, onGone });
@@ -326,29 +343,29 @@ function RunCard({ run, onUpdate, onSettled, onGone, onBack, onRetry }: {
   const missed = run.people.filter((p) => p.status === "returned");
   const paid = run.people.filter((p) => p.status === "paid");
   const label = `${dayName(run.day)}${run.note ? `, ${run.note}` : ""}`;
-  const message = [`Payments for ${label} (test, no real money)`, ...run.people.map((p) => `${p.name || showTo(p.to)}: ${ugx(p.ugx)}, ${STATUS[p.status].text.toLowerCase()}`)].join("\n");
+  const message = [t("Payments for {what} (test, no real money)", { what: label }), ...run.people.map((p) => `${p.name || showTo(p.to)}: ${ugx(p.ugx)}, ${t(STATUS[p.status].text).toLowerCase()}`)].join("\n");
 
   return (
-    <Card title={!done ? "Paying your list" : missed.length ? `${paid.length} of ${run.people.length} paid` : "Everyone is paid"} right={<TestBadge />}>
+    <Card title={!done ? t("Paying your list") : missed.length ? t("{n} of {total} paid", { n: paid.length, total: run.people.length }) : t("Everyone is paid")} right={<TestBadge />}>
       <div className="flex flex-col gap-3" aria-live="polite">
-        {run.already && <Note tone="plain">This exact list was already paid, so nothing was charged this time. To pay the same people again, change the day or the note.</Note>}
-        {!done && !stuck && <Note tone="wait">{run.signature ? "Your payment went through. Paying each phone now." : "Processing, usually a second or two."} You can leave this page and come back.</Note>}
-        {stuck && <><Note tone="bad">{stuck}</Note><button className={cls.outline} onClick={() => setRound((n) => n + 1)}>Check again</button></>}
-        {done && missed.length > 0 && <Note tone="bad">MTN couldn&apos;t pay {missed.map((p) => p.name || showTo(p.to)).join(", ")}. {ugx(sum(missed))} is back in your account in dollars. Check the {missed.length === 1 ? "number" : "numbers"} and pay them again.</Note>}
+        {run.already && <Note tone="plain">{t("This exact list was already paid, so nothing was charged this time. To pay the same people again, change the day or the note.")}</Note>}
+        {!done && !stuck && <Note tone="wait">{run.signature ? t("Your payment went through. Paying each phone now.") : t("Processing, usually a second or two.")} {t("You can leave this page and come back.")}</Note>}
+        {stuck && <><Note tone="bad">{tr(stuck)}</Note><button className={cls.outline} onClick={() => setRound((n) => n + 1)}>{t("Check again")}</button></>}
+        {done && missed.length > 0 && <Note tone="bad">{t(missed.length === 1 ? "MTN couldn't pay {names}. {amount} is back in your account in dollars. Check the number and pay them again." : "MTN couldn't pay {names}. {amount} is back in your account in dollars. Check the numbers and pay them again.", { names: missed.map((p) => p.name || showTo(p.to)).join(", "), amount: ugx(sum(missed)) })}</Note>}
       </div>
       <p className="text-sm text-[#aab7c0]">{label}</p>
       <ul className="divide-y divide-[#23264a]" data-testid="people">
         {run.people.map((p) => (
           <li key={p.to} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="min-w-0"><span className="block truncate text-white">{p.name || "No name"}</span><span className="text-sm text-[#aab7c0]">{showTo(p.to)}</span></span>
-            <span className="shrink-0 text-right"><strong className="block text-white">{ugx(p.ugx)}</strong><span className={`text-sm ${STATUS[p.status].tone}`}>{STATUS[p.status].text}</span></span>
+            <span className="min-w-0"><span className="block truncate text-white">{p.name || t("No name")}</span><span className="text-sm text-[#aab7c0]">{showTo(p.to)}</span></span>
+            <span className="shrink-0 text-right"><strong className="block text-white">{ugx(p.ugx)}</strong><span className={`text-sm ${STATUS[p.status].tone}`}>{t(STATUS[p.status].text)}</span></span>
           </li>
         ))}
       </ul>
-      {done && missed.length > 0 && <button className={cls.primary} onClick={() => onRetry(missed)}>Fix and pay {missed.length === 1 ? missed[0].name || "this person" : `these ${missed.length}`}</button>}
-      {done && <a className={cls.outline} href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>}
-      {run.signature && <a className={`${cls.link} py-1 text-center`} href={explorerTx(run.signature)} target="_blank" rel="noreferrer">See receipt</a>}
-      <button className={cls.outline} onClick={onBack}>{done ? "Done" : "Back to your list"}</button>
+      {done && missed.length > 0 && <button className={cls.primary} onClick={() => onRetry(missed)}>{missed.length > 1 ? t("Fix and pay these {n}", { n: missed.length }) : missed[0].name ? t("Fix and pay {name}", { name: missed[0].name }) : t("Fix and pay this person")}</button>}
+      {done && <a className={cls.outline} href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">{t("Share on WhatsApp")}</a>}
+      {run.signature && <a className={`${cls.link} py-1 text-center`} href={explorerTx(run.signature)} target="_blank" rel="noreferrer">{t("See receipt")}</a>}
+      <button className={cls.outline} onClick={onBack}>{done ? t("Done") : t("Back to your list")}</button>
     </Card>
   );
 }
