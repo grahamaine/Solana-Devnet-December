@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallApp } from "@/components/InstallApp";
 import { Card, PageTitle } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 
@@ -16,7 +17,7 @@ const QA: [string, string][] = [
   ["How do supplier bills work?", "A supplier sends you a bill as a link. We compare their account number with your approved suppliers and check that you haven't already paid it. Nothing is paid until you press Approve. Your bills and suppliers are kept on this device only."],
   ["How do collections work?", "You name the cause and share one link. Everyone with the link sees the total and the number of contributions, but not who gave or how much each. The money goes straight to the organiser, who can stop the collection at any time. We can't return it, so only give if you know who sent the link."],
   ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
-  ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
+  ["I paid but didn't get my result", "Open Split a bill again on the same device, signed in to the same account. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
   ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],
 ];
 
@@ -34,6 +35,7 @@ export default function Page() {
           ))}
         </div>
       </Card>
+      <div id="install" className="scroll-mt-24"><InstallApp /></div>
       <Card title="Want the full story?">
         <p className="text-sm text-[#aab7c0]"><Link className="text-[#38c8ff] underline" href="/docs">How it works</Link> explains each step, with real test payments you can check.</p>
       </Card>

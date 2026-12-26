@@ -77,6 +77,7 @@ The server never takes the browser's word for a payment. It reads it from the ch
 
 | Feature | Where | More |
 |---|---|---|
+| Install it as an app on a phone or computer | `/` and `/help` | [Web app](web/README.md) |
 | Sign in with an email or an existing wallet | `/` | [Go live, step 3](docs/GO_LIVE.md#3-turn-on-email-sign-in) |
 | Top up: USDC becomes credits | `/top-up` | [How the money works](#how-the-money-works) |
 | Split a bill, with a tip, between up to 20 people | `/split` | costs 1 credit |
@@ -194,7 +195,7 @@ docs/MINT_AUTHORITY.md   the week 3 decision, written down
 - Holding or exchanging real shillings. Mobile money top-ups and sending to a phone run on MTN's test system only.
 - Trading, swaps, lending or NFTs.
 - Sending credits between people. They can only be bought and used.
-- A phone app. The website works in a phone browser.
+- App store builds. People install the website itself, from the browser: "Get the app" on the home page.
 
 ## All documents
 

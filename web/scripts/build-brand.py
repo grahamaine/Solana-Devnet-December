@@ -79,6 +79,10 @@ def tile(size, radius, fill):
 
 tile(192, 0.22, 0.84).save(APP / "icon.png")
 tile(180, 0, 0.72).convert("RGB").save(APP / "apple-icon.png")
+# For the installed app. Android cuts the maskable one to its own shape, so the bars stay well inside.
+tile(192, 0.22, 0.84).save(PUBLIC / "app-192.png")
+tile(512, 0.22, 0.84).save(PUBLIC / "app-512.png")
+tile(512, 0, 0.62).convert("RGB").save(PUBLIC / "app-maskable-512.png")
 
 
 def on_ink(w, h, art_w):

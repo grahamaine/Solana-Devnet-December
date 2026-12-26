@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ActivityList } from "@/components/ActivityList";
+import { InstallApp } from "@/components/InstallApp";
 import { SignIn } from "@/components/SignIn";
 import { Card, Note, TestBadge, cls } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
@@ -26,6 +27,7 @@ function Welcome() {
           </li>
         ))}
       </ol>
+      <InstallApp canHide />
     </div>
   );
 }
@@ -76,6 +78,7 @@ function Home() {
         <Link href="/collect" className={cls.outline}>Start a collection</Link>
       </Card>
       <Card title="Recent" right={<Link href="/history" className={cls.link}>See all</Link>}><ActivityList limit={3} /></Card>
+      <InstallApp canHide />
     </div>
   );
 }
