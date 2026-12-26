@@ -20,6 +20,7 @@ body {
   background: radial-gradient(1200px 500px at 50% -10%, rgba(168, 60, 255, 0.16), transparent 60%) fixed, var(--background);
   color: var(--foreground);
   font-family: "Geist Variable", system-ui, sans-serif;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); /* the notch, when a phone is sideways */
 }
 
 /* Paint from the SolanaSpender banner (scripts/build-brand.py), dimmed most where text sits on it. */

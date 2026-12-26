@@ -29,6 +29,7 @@ loaded via `--bpf-program`, run `yarn local-setup` in the repo root, then `npm r
 
 ```
 src/state/        sign-in (session, PrivyIsland), data, useMove (every payment state)
+public/sw.js      the offline page for the installed app; never stores balances or payments
 src/lib/chain.ts  reads and instructions with Solana Kit
 src/lib/server/   secrets, sponsor policy, limits
 src/app/api/      config, rpc proxy, sponsor, test-money, mobile-money, send, use, x402/split

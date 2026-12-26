@@ -20,7 +20,7 @@ It sells one thing: a bill split fairly, to the cent. People pay **1 credit** (1
 - Holding or exchanging real shillings. Mobile money top-ups and sending to a phone run on MTN's test system only.
 - Trading, swaps, lending or NFTs.
 - Sending credits between people. They can only be bought and used.
-- A phone app. The website works in a phone browser.
+- App store builds. People install the website itself, from the browser: "Get the app" on the home page.
 
 ## How the money works
 

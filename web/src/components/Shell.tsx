@@ -73,6 +73,7 @@ function Frame({ children }: { children: ReactNode }) {
         <span>Test version: play money only, nothing here costs real money.</span>
         <span>Powered and rendered by <span className="text-[#d5dde2]">thee AGENCY Consults (UG) Limited</span> · Innovation Unleashed</span>
         <span className="flex gap-4">
+          <Link href="/help#install" className="underline underline-offset-2 hover:text-[#0af0f5]">Get the app</Link>
           <Link href="/advanced" className="underline underline-offset-2 hover:text-[#0af0f5]">For crypto users</Link>
           <a href="https://github.com/grahamaine/Solana-Devnet-December" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#0af0f5]">Source code</a>
         </span>

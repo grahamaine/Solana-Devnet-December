@@ -1,3 +1,4 @@
+import { InstallApp } from "@/components/InstallApp";
 import { Card, PageTitle } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 
@@ -13,7 +14,7 @@ const QA: [string, string][] = [
   ["Can I pay with mobile money?", "You can try it. It runs on MTN's test system, so no real shillings leave your phone and no prompt arrives. We send your number to MTN and don't keep it."],
   ["Can I send money to a phone?", "You can try it with Rwanda and Uganda. It runs on MTN's test system, so nothing reaches the phone. If MTN can't deliver it, your money comes back by itself."],
   ["Do I pay extra fees?", "When the page says \"We cover them\", you only pay the price on the button."],
-  ["I paid but didn't get my result", "Open Split a bill again in the same tab. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
+  ["I paid but didn't get my result", "Open Split a bill again on the same device, signed in to the same account. If a payment went through, you'll see \"Get your result\". You won't be charged twice."],
   ["What is a receipt?", "Every payment gets a public record that nobody can change. \"See receipt\" opens it."],
 ];
 
@@ -31,6 +32,7 @@ export default function Page() {
           ))}
         </div>
       </Card>
+      <div id="install" className="scroll-mt-24"><InstallApp /></div>
       <Card title="Still stuck?">
         <p className="text-sm text-[#aab7c0]">Message us on <a className="text-[#38c8ff] underline" href="https://wa.me/256742701202" target="_blank" rel="noreferrer">WhatsApp</a>.</p>
       </Card>
