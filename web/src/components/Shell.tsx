@@ -72,7 +72,8 @@ function Frame({ children }: { children: ReactNode }) {
       <footer className="mx-auto flex w-full max-w-5xl flex-col items-center gap-1.5 px-5 pb-28 text-center text-xs text-[#94a3ad] md:pb-8">
         <span>Test version: play money only, nothing here costs real money.</span>
         <span>Powered and rendered by <span className="text-[#d5dde2]">thee AGENCY Consults (UG) Limited</span> · Innovation Unleashed</span>
-        <span className="flex gap-4">
+        <span className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+          <Link href="/docs" className="underline underline-offset-2 hover:text-[#0af0f5]">How it works</Link>
           <Link href="/help#install" className="underline underline-offset-2 hover:text-[#0af0f5]">Get the app</Link>
           <Link href="/advanced" className="underline underline-offset-2 hover:text-[#0af0f5]">For crypto users</Link>
           <a href="https://github.com/grahamaine/Solana-Devnet-December" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#0af0f5]">Source code</a>
