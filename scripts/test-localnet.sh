@@ -9,7 +9,7 @@ CREDITS=6MtcqRb71Teug8v2nNbYqmGtvZzu54LWuxaZBLLEkXsW
 PAY=7AGWqJLjiiML25geh5cXeYRnQ3U2kGKZb7PYHEXeDNE1
 WORK=$(mktemp -d)
 PIDS=()
-trap 'for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$WORK"' EXIT
+trap 'for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait; rm -rf "$WORK"' EXIT
 
 wait_for() { # url, seconds
   for _ in $(seq "$2"); do curl -sf -o /dev/null "$1" && return 0; sleep 1; done
